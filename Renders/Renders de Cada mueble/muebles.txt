@@ -21,39 +21,39 @@
 
 [Mueble_cobro]
 nombre: Mueble cobro
-medidas: 142.5 x 42.5 cm
-materiales: 
+medidas: 142.5 x 42.5 x 120.0 cm
+materiales: Madera, mármol, luces
 productos: 
 descripcion: Mueble de caja/cobro ubicado en el showroom.
 ficha: Acotaciones.pdf
 
 [Mueble_entrega]
 nombre: Mueble entrega
-medidas: 80.0 x 30.0 cm
-materiales: 
+medidas: 80.0 x 30.0 x 120.0 cm
+materiales: Madera, mármol
 productos: 
 descripcion: Mueble de apoyo para entrega de compras.
 ficha: Acotaciones.pdf
 
 [Maniquies]
 nombre: Maniquíes
-medidas: 60.0 x 50.0 cm
-materiales: 
+medidas: 60.0 x 50.0 x 220.0 cm
+materiales: Madera, mármol, plástico
 productos: 
 descripcion: Base/pedestal de exhibición para maniquíes.
 ficha: Acotaciones.pdf
 
 [Vestidores]
 nombre: Vestidores
-medidas: 
-materiales: 
+medidas: 105.1 x 85.1 x 220.0 cm
+materiales: Madera, mármol, tubería acero inoxidable
 productos: 
 descripcion: Cabinas de prueba con cortinas y estructura vertical en el showroom.
 ficha: Acotaciones.pdf
 
 [Mueble_de_pared]
 nombre: Mueble de pared
-medidas: 105.1 x 85.1 cm
+medidas:  220.0 x 36.0 x 200.0 cm
 materiales: 
 productos: 
 descripcion: Módulo mural acotado en planta dentro del showroom.
@@ -61,7 +61,7 @@ ficha: Acotaciones.pdf
 
 [Mueble_de_Productos_Varios]
 nombre: Mueble de Productos Varios
-medidas: 200.0 x 36.0 cm
+medidas: 
 materiales: 
 productos: 
 descripcion: Mueble alargado para exhibición de productos varios.
@@ -69,7 +69,7 @@ ficha: Acotaciones.pdf
 
 [Vitrina_de_exhibicion]
 nombre: Vitrina de exhibición
-medidas: 150.0 x 50.0 cm
+medidas: 85.0 x 85.0 x 95.0 cm
 materiales: 
 productos: 
 descripcion: Vitrina horizontal de exhibición en planta.
@@ -77,7 +77,7 @@ ficha: Acotaciones.pdf
 
 [Mueble_de_ropa]
 nombre: Mueble de ropa
-medidas: 85.0 x 85.0 cm
+medidas: 150.0 x 50.0 x 120.0 cm
 materiales: 
 productos: 
 descripcion: Módulo de exhibición de indumentaria con esquina curva.
@@ -85,7 +85,7 @@ ficha: Acotaciones.pdf
 
 [Exhibidor_colgado_150x50]
 nombre: Exhibidor de ropa colgada
-medidas: 150.0 x 50.0 cm
+medidas: 150.0 x 50.0 x 150.0 cm
 materiales: 
 productos: 
 descripcion: Exhibidor lineal con barra/colgadores visto en planta.
