@@ -59,14 +59,6 @@ productos:
 descripcion: Módulo mural acotado en planta dentro del showroom.
 ficha: Acotaciones.pdf
 
-[Mueble_de_Productos_Varios]
-nombre: Mueble de Productos Varios
-medidas: 
-materiales: 
-productos: 
-descripcion: Mueble alargado para exhibición de productos varios.
-ficha: Acotaciones.pdf
-
 [Vitrina_de_exhibicion]
 nombre: Vitrina de exhibición
 medidas: 85.0 x 85.0 x 95.0 cm
