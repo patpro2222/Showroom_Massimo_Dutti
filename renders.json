@@ -1,13 +1,54 @@
 {
   "_info": "Generado por sync_renders.py. En 'generales' puedes editar title/caption; los muebles se editan en muebles.txt.",
-  "generated": "2026-11-29T15:46:27",
+  "generated": "2026-11-29T23:54:46",
   "folders": {
     "generales": "Renders/Renders Generales/",
     "muebles": "Renders/Renders de Cada mueble/",
     "mueblesTxt": "Renders/Renders de Cada mueble/muebles.txt"
   },
   "keyVisual": null,
-  "generales": [],
+  "generales": [
+    {
+      "src": "Renders/Renders Generales/IMG_5092 (1).png",
+      "file": "IMG_5092 (1).png",
+      "width": 1920,
+      "height": 1080,
+      "title": "IMG 5092 (1)",
+      "caption": ""
+    },
+    {
+      "src": "Renders/Renders Generales/IMG_5093.png",
+      "file": "IMG_5093.png",
+      "width": 1920,
+      "height": 1080,
+      "title": "IMG 5093",
+      "caption": ""
+    },
+    {
+      "src": "Renders/Renders Generales/IMG_5100.png",
+      "file": "IMG_5100.png",
+      "width": 1920,
+      "height": 1080,
+      "title": "IMG 5100",
+      "caption": ""
+    },
+    {
+      "src": "Renders/Renders Generales/IMG_5101.png",
+      "file": "IMG_5101.png",
+      "width": 1920,
+      "height": 1080,
+      "title": "IMG 5101",
+      "caption": ""
+    },
+    {
+      "src": "Renders/Renders Generales/IMG_5103.png",
+      "file": "IMG_5103.png",
+      "width": 1920,
+      "height": 1080,
+      "title": "IMG 5103",
+      "caption": ""
+    }
+  ],
   "muebles": [
     {
       "id": "mueble-cobro",
@@ -42,7 +83,7 @@
     },
     {
       "id": "mueble-entrega",
-      "clave": "Mueble_entrega",
+      "clave": "Mueble_entrega.png",
       "nombre": "Mueble entrega",
       "medidas": {
         "valores": [
@@ -56,18 +97,24 @@
       "productos": "",
       "descripcion": "Mueble de apoyo para entrega de compras.",
       "categoria": "",
-      "imagenes": [],
+      "imagenes": [
+        {
+          "src": "Renders/Renders de Cada mueble/Mueble_entrega.png",
+          "file": "Mueble_entrega.png",
+          "width": 1672,
+          "height": 941
+        }
+      ],
       "documentos": [
         {
           "src": "Acotaciones.pdf",
           "file": "Acotaciones.pdf"
         }
-      ],
-      "pendiente": true
+      ]
     },
     {
       "id": "maniquies",
-      "clave": "Maniquies",
+      "clave": "Maniquies.png",
       "nombre": "Maniquíes",
       "medidas": {
         "valores": [
@@ -81,14 +128,20 @@
       "productos": "",
       "descripcion": "Base/pedestal de exhibición para maniquíes.",
       "categoria": "",
-      "imagenes": [],
+      "imagenes": [
+        {
+          "src": "Renders/Renders de Cada mueble/Maniquies.png",
+          "file": "Maniquies.png",
+          "width": 1672,
+          "height": 941
+        }
+      ],
       "documentos": [
         {
           "src": "Acotaciones.pdf",
           "file": "Acotaciones.pdf"
         }
-      ],
-      "pendiente": true
+      ]
     },
     {
       "id": "vestidores",
@@ -310,7 +363,7 @@
     }
   ],
   "count": {
-    "generales": 0,
+    "generales": 5,
     "muebles": 10,
     "videos": 2
   }
