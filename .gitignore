@@ -1,0 +1,27 @@
+# ─────────────────────────────────────────────────────────────
+#  Archivos que NO se suben a GitHub / Render
+# ─────────────────────────────────────────────────────────────
+
+# Archivos técnicos pesados (KeyShot / Rhino): superan el límite de
+# 100 MB de GitHub. Súbelos a Google Drive y pega el enlace en el
+# campo "url" de cada descarga (XR_MODELS / PROJECT_DOWNLOADS en index.html).
+*.3dm
+*.3dmbak
+*.bip
+*.ksp
+
+# Exportaciones XR incompletas de KeyShot
+# (los frames completos que usa la página están en _temp_KeyShotXR_0)
+XR General/*/Showroom.*/
+
+# Copias auxiliares para subir los frames XR por lotes desde la web de GitHub
+Subir_XR_por_lotes/
+
+# Metadatos del sistema y configuración local del editor
+__MACOSX/
+.claude/
+Thumbs.db
+desktop.ini
+.DS_Store
+__pycache__/
+*.pyc

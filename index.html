@@ -1,0 +1,2566 @@
+<!DOCTYPE html>
+<!--
+╔══════════════════════════════════════════════════════════════════════════════╗
+║  SHOWROOM DIGITAL · Massimo Dutti · Festival Playa 2026                       ║
+║  Archivo único: HTML + CSS + JavaScript integrados.                           ║
+╠══════════════════════════════════════════════════════════════════════════════╣
+║  CÓMO SE ORGANIZA ESTE ARCHIVO                                               ║
+║   1. <style>  → Variables visuales en :root (colores, tipografías, radios).  ║
+║                 Cambia SOLO ese bloque para aplicar la estética de Canva.     ║
+║   2. <body>   → Estructura de secciones (los textos se inyectan desde JS).   ║
+║   3. <script> → Bloques de configuración al inicio:                          ║
+║        • BRAND        → textos, logo y datos de la marca.                     ║
+║        • RENDERS      → carpeta de renders y su índice renders.json.          ║
+║        • XR_MODELS    → lista de modelos XR (añade N modelos aquí).           ║
+║        • PROJECT_DOWNLOADS → descargas generales del proyecto.               ║
+║      Debajo de "MOTOR" está la lógica; normalmente no hace falta tocarla.    ║
+║                                                                              ║
+║  CÓMO ABRIRLO                                                                ║
+║   Debe servirse desde un servidor local (no doble clic sobre el archivo):    ║
+║     • Doble clic en iniciar_showroom.bat  (recomendado: regenera renders)    ║
+║     • o:  python sync_renders.py --serve --open                              ║
+║     • o:  python -m http.server 8000   /  Live Server de VS Code             ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+-->
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Massimo Dutti · Showroom XR</title>
+<meta name="description" content="Showroom digital con modelos XR interactivos, galería de renders y descargas técnicas.">
+
+<!-- TIPOGRAFÍAS: cámbialas aquí y en --font-display / --font-body (ver :root). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Carga no bloqueante: si no hay internet la página no se queda esperando y usa las fuentes de respaldo. -->
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+
+<style>
+/* ════════════════════════════════════════════════════════════════════════════
+   1. IDENTIDAD VISUAL (TOKENS)
+   ────────────────────────────────────────────────────────────────────────────
+   Todo el aspecto de la página sale de estas variables. Para aplicar la
+   paleta/tipografía de la presentación de Canva, cambia SOLO estos valores.
+   ════════════════════════════════════════════════════════════════════════════ */
+:root {
+  /* PALETA OFICIAL DEL SHOWROOM (identidad de marca)
+     Estos 5 valores alimentan también la sección "Identidad" (BRAND.identity). */
+  --brand-marfil:      #F2EDE3;   /* Marfil cálido   */
+  --brand-roble:       #B58B60;   /* Roble natural   */
+  --brand-fairway:     #485742;   /* Verde fairway   */
+  --brand-caliza:      #D5CABB;   /* Piedra caliza   */
+  --brand-carbon:      #282A27;   /* Carbón          */
+
+  /* Colores de interfaz derivados de la paleta */
+  --color-bg:          #FBF9F5;   /* fondo general (marfil muy claro)      */
+  --color-bg-alt:      var(--brand-marfil);   /* secciones alternas        */
+  --color-surface:     #ffffff;   /* tarjetas, paneles                     */
+  --color-surface-2:   #E9E2D6;   /* visor XR / miniaturas (marfil-caliza) */
+  --color-text:        var(--brand-carbon);   /* texto principal           */
+  --color-text-muted:  #6F6A62;   /* texto secundario                      */
+  --color-accent:      var(--brand-carbon);   /* botones principales       */
+  --color-accent-ink:  #ffffff;   /* texto sobre el acento                 */
+  --color-border:      #DDD4C6;   /* líneas y bordes (caliza suave)        */
+  --color-dark:        var(--brand-carbon);   /* hero, footer              */
+  --color-dark-ink:    #ffffff;   /* texto sobre bloques oscuros           */
+  --color-sand:        var(--brand-roble);    /* detalle cálido (números)  */
+  --color-green:       var(--brand-fairway);  /* acento verde de marca     */
+
+  /* Estados de descarga */
+  --color-ok:          var(--brand-fairway);
+  --color-warn:        #b08a4f;
+  --color-missing:     #a4544a;
+
+  /* Logo (archivo SVG; se colorea solo con currentColor) */
+  --logo-ratio: 841.89 / 144.97;   /* proporción del SVG (viewBox)          */
+
+  /* Tipografías */
+  --font-display: "Cormorant Garamond", "Times New Roman", serif;  /* títulos */
+  --font-body:    "Jost", "Helvetica Neue", Arial, sans-serif;     /* texto   */
+  --tracking-caps: .22em;          /* espaciado de letras en etiquetas MAYÚS */
+
+  /* Forma y espaciado (esquinas rectas, como la marca) */
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --space-section: clamp(72px, 11vw, 144px);
+  --max-width: 1360px;
+  --gutter: clamp(16px, 4vw, 48px);
+  --shadow: 0 10px 30px rgba(17, 17, 17, .06);
+  --header-h: 72px;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   2. BASE
+   ════════════════════════════════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--header-h); }
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-weight: 300;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+button { font: inherit; color: inherit; cursor: pointer; }
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 400; line-height: 1.1; margin: 0; }
+p { margin: 0; }
+.container { width: 100%; max-width: var(--max-width); margin: 0 auto; padding: 0 var(--gutter); }
+.eyebrow {
+  font-size: .72rem; letter-spacing: var(--tracking-caps); text-transform: uppercase;
+  color: var(--color-text-muted); font-weight: 400;
+}
+.section { padding: var(--space-section) 0; }
+.section--alt { background: var(--color-bg-alt); }
+.section-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 32px; margin-bottom: 48px; }
+.section-head h2 { font-size: clamp(2.2rem, 5vw, 3.6rem); margin-top: 10px; }
+.section-head p { max-width: 460px; color: var(--color-text-muted); }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-width: 200px; padding: 15px 28px; border: 1px solid currentColor; border-radius: var(--radius-sm);
+  background: transparent; text-decoration: none; font-size: .7rem; font-weight: 400;
+  letter-spacing: var(--tracking-caps); text-transform: uppercase; transition: background .25s, color .25s, border-color .25s;
+}
+
+/* ── Logo de marca ──────────────────────────────────────────────────────────
+   Se dibuja con una máscara del SVG: toma el color del texto (currentColor),
+   así el mismo archivo sirve en blanco sobre el hero y en negro sobre fondo
+   claro. La ruta se define en BRAND.logo y se aplica a --logo-url desde JS. */
+.logo {
+  display: block; width: 100%; aspect-ratio: var(--logo-ratio);
+  background-color: currentColor;
+  -webkit-mask: var(--logo-url) center / contain no-repeat;
+          mask: var(--logo-url) center / contain no-repeat;
+}
+.logo--text { /* respaldo si no hay archivo de logo */
+  background: none; -webkit-mask: none; mask: none; aspect-ratio: auto;
+  font-family: var(--font-display); font-size: 1.6rem; line-height: 1; text-align: center; white-space: nowrap;
+}
+
+/* Etiqueta editorial numerada: "01 — La marca" */
+.kicker { display: flex; align-items: center; gap: 14px; }
+.kicker__num { font-family: var(--font-display); font-size: 1rem; color: var(--color-sand); font-style: italic; }
+.kicker__line { width: 36px; height: 1px; background: var(--color-sand); }
+.btn:hover { background: var(--color-text); color: var(--color-bg); border-color: var(--color-text); }
+.btn--solid { background: var(--color-accent); color: var(--color-accent-ink); border-color: var(--color-accent); }
+.btn--solid:hover { background: var(--color-text); border-color: var(--color-text); }
+
+/* Aviso cuando se abre con doble clic (file://) */
+.notice {
+  display: none; background: var(--color-warn); color: #fff; font-size: .85rem;
+  padding: 10px var(--gutter); text-align: center;
+}
+.notice.is-visible { display: block; }
+.notice code { background: rgba(0,0,0,.18); padding: 1px 6px; border-radius: 3px; }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   3. CABECERA
+   ════════════════════════════════════════════════════════════════════════════ */
+/* Cabecera fija: transparente (texto blanco) sobre el hero y sólida al hacer scroll.
+   Distribución: logo a la izquierda · navegación a continuación · acción a la derecha. */
+.header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 50; height: var(--header-h);
+  color: var(--color-dark-ink); background: transparent; border-bottom: 1px solid transparent;
+  transition: background .35s, color .35s, border-color .35s;
+}
+.header.is-solid {
+  color: var(--color-text); background: color-mix(in srgb, var(--color-bg) 94%, transparent);
+  backdrop-filter: blur(12px); border-bottom-color: var(--color-border);
+}
+.header__inner {
+  height: 100%; max-width: var(--max-width); margin: 0 auto; padding: 0 var(--gutter);
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: clamp(24px, 4vw, 56px);
+}
+.brand-mark { display: block; width: clamp(140px, 13vw, 190px); color: inherit; text-decoration: none; }
+.nav { display: flex; gap: 26px; justify-self: start; }
+.nav a, .header__action {
+  text-decoration: none; font-size: .68rem; letter-spacing: var(--tracking-caps); text-transform: uppercase;
+  color: inherit; opacity: .78; transition: opacity .2s; position: relative; padding: 6px 0; white-space: nowrap;
+}
+.nav a::after { content: ""; position: absolute; left: 0; right: 100%; bottom: 0; height: 1px; background: currentColor; transition: right .3s; }
+.nav a:hover { opacity: 1; }
+.nav a:hover::after { right: 0; }
+.header__action { justify-self: end; opacity: 1; }
+.nav-toggle { display: none; background: none; border: 0; padding: 8px 0; color: inherit; justify-self: end; }
+@media (max-width: 1140px) {
+  .nav-toggle { display: block; }
+  .header__action { display: none; }
+  .nav {
+    display: none; position: absolute; top: var(--header-h); left: 0; right: 0; flex-direction: column; gap: 0;
+    background: var(--color-surface); color: var(--color-text); border-bottom: 1px solid var(--color-border);
+  }
+  .nav.is-open { display: flex; }
+  .nav a { padding: 18px var(--gutter); border-top: 1px solid var(--color-border); opacity: 1; }
+  .nav a::after { display: none; }
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   4. HERO
+   ════════════════════════════════════════════════════════════════════════════ */
+/* Portada a pantalla completa con el logo como protagonista (composición centrada). */
+.hero {
+  position: relative; min-height: 100svh; display: flex; align-items: center; justify-content: center;
+  color: var(--color-dark-ink); background: var(--color-dark); overflow: hidden; text-align: center;
+}
+/* Carrusel de portada: dos capas que se alternan con fundido + zoom lento (Ken Burns) */
+.hero__bg {
+  position: absolute; inset: 0; background-size: cover; background-position: center;
+  opacity: 0; transition: opacity 1.6s ease;
+}
+.hero__bg.is-active { opacity: .62; animation: kenburns 10s ease-out forwards; }
+@keyframes kenburns { from { transform: scale(1.08); } to { transform: scale(1); } }
+/* Video de fondo (dos capas para encadenar videos con fundido) */
+.hero__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s ease; pointer-events: none; }
+.hero__video.is-active { opacity: .7; }
+/* Botón de sonido (abajo a la derecha) */
+.hero__sound {
+  position: absolute; right: var(--gutter); bottom: 26px; z-index: 2; display: inline-flex; align-items: center; gap: 10px;
+  background: rgba(17,17,17,.28); color: #fff; border: 1px solid rgba(255,255,255,.4); border-radius: 40px;
+  padding: 9px 16px 9px 12px; font-size: .62rem; letter-spacing: var(--tracking-caps); text-transform: uppercase;
+  backdrop-filter: blur(6px); transition: background .25s, border-color .25s;
+}
+.hero__sound:hover { background: rgba(17,17,17,.5); border-color: #fff; }
+.hero__sound svg { width: 18px; height: 18px; }
+.hero__sound .hero__sound-on { display: none; }
+.hero__sound[aria-pressed="true"] .hero__sound-on { display: inline; }
+.hero__sound[aria-pressed="true"] .hero__sound-off { display: none; }
+@media (max-width: 600px) { .hero__sound span { display: none; } .hero__sound { padding: 10px; } }
+/* Indicador del render en pantalla (abajo a la izquierda) */
+.hero__slide {
+  position: absolute; left: var(--gutter); bottom: 30px; z-index: 1; text-align: left;
+  display: flex; flex-direction: column; gap: 8px; font-size: .62rem; letter-spacing: var(--tracking-caps);
+  text-transform: uppercase; opacity: 0; transition: opacity .6s;
+}
+.hero__slide.is-visible { opacity: .85; }
+.hero__slide-bar { width: 120px; height: 1px; background: rgba(255,255,255,.25); overflow: hidden; }
+.hero__slide-bar span { display: block; height: 100%; width: 100%; background: #fff; transform-origin: left; transform: scaleX(0); }
+.hero__slide-bar span.is-running { animation: slidebar var(--slide-ms, 5000ms) linear forwards; }
+@keyframes slidebar { to { transform: scaleX(1); } }
+@media (max-width: 600px) { .hero__slide-label { display: none; } }
+@media (prefers-reduced-motion: reduce) { .hero__bg.is-active { animation: none; } }
+.hero::after { /* velo para legibilidad del logo y el texto */
+  content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at center, rgba(0,0,0,.38) 0%, rgba(0,0,0,.18) 70%),
+    linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 65%, rgba(0,0,0,.6) 100%);
+}
+.hero .container { position: relative; z-index: 1; padding-top: calc(var(--header-h) + 40px); padding-bottom: 120px; display: flex; flex-direction: column; align-items: center; }
+.hero .eyebrow { color: inherit; opacity: .85; }
+.hero__logo { width: min(760px, 82vw); margin: 26px 0 30px; animation: rise 1.2s .1s both ease-out; }
+.hero__text { max-width: 760px; font-size: clamp(.98rem, 1.3vw, 1.08rem); line-height: 1.7; opacity: .92; text-wrap: balance; animation: rise 1.2s .3s both ease-out; }
+.hero__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px 20px; margin-top: 40px; animation: rise 1.2s .45s both ease-out; }
+.hero__cta { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 260px; }
+.hero__cta .btn { width: 100%; }
+.hero__cta-note { font-size: .74rem; line-height: 1.5; opacity: .72; max-width: 240px; }
+.hero .btn--solid { background: var(--color-dark-ink); color: var(--color-dark); border-color: var(--color-dark-ink); }
+.hero .btn:hover { background: var(--color-dark-ink); color: var(--color-dark); border-color: var(--color-dark-ink); }
+.hero .btn--solid:hover { background: transparent; color: var(--color-dark-ink); }
+.hero__scroll {
+  position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 1; color: inherit;
+  font-size: .62rem; letter-spacing: var(--tracking-caps); text-transform: uppercase; text-decoration: none; opacity: .8;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.hero__scroll::after { content: ""; width: 1px; height: 36px; background: currentColor; animation: scrollLine 2.2s infinite ease-in-out; transform-origin: top; }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes scrollLine { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+@media (prefers-reduced-motion: reduce) { .hero__logo, .hero__text, .hero__actions, .hero__scroll::after { animation: none; } }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   5. MARCA (propuesta, enfoque, valores, producto)
+   ════════════════════════════════════════════════════════════════════════════ */
+.about-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 48px 64px; }
+.about-block h3 { font-size: 2rem; margin: 10px 0 14px; }
+.about-block p { color: var(--color-text-muted); }
+.about-list { margin: 18px 0 0; border-top: 1px solid var(--color-border); }
+.about-list dt {
+  margin-top: 18px; font-size: .64rem; letter-spacing: var(--tracking-caps); text-transform: uppercase;
+  color: var(--color-sand); font-weight: 400;
+}
+.about-list dd { margin: 6px 0 0; color: var(--color-text-muted); font-size: .95rem; line-height: 1.65; }
+.about-swatches { display: flex; gap: 6px; margin-top: 12px; }
+.about-swatches span { width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(40,42,39,.12); }
+.values-title { margin: 80px 0 16px; font-size: .68rem; letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-text-muted); }
+.values-title + .values { margin-top: 0; }
+.values { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 1px; background: var(--color-border); border: 1px solid var(--color-border); margin-top: 72px; }
+.value { background: var(--color-bg); padding: 32px 28px; }
+.value__num { font-family: var(--font-display); font-size: 1rem; color: var(--color-accent); }
+.value h4 { font-size: 1.6rem; margin: 8px 0 10px; }
+.value p { color: var(--color-text-muted); font-size: .95rem; }
+.product { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 40px; margin-top: 72px; align-items: center; }
+.product__media { position: relative; aspect-ratio: 4/3; background: var(--color-surface-2); border-radius: var(--radius-md); overflow: hidden; color: #fff; }
+.product__bg { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0; transition: opacity 1.4s ease; }
+.product__bg.is-active { opacity: 1; animation: kenburns 9s ease-out forwards; }
+.product__media::after { content: ""; position: absolute; inset: auto 0 0 0; height: 30%; background: linear-gradient(transparent, rgba(0,0,0,.45)); pointer-events: none; }
+.product__slide { left: 18px; bottom: 16px; }
+@media (prefers-reduced-motion: reduce) { .product__bg.is-active { animation: none; } }
+.product h3 { font-size: clamp(2rem, 4vw, 2.8rem); margin: 10px 0 16px; }
+.product p { color: var(--color-text-muted); }
+.product ul { margin: 22px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--color-border); }
+.product li { padding: 12px 0; border-bottom: 1px solid var(--color-border); font-size: .95rem; }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   5b. IDENTIDAD VISUAL · paleta y materialidad
+   ════════════════════════════════════════════════════════════════════════════ */
+.id-subtitle { font-size: .68rem; letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-text-muted); margin: 0 0 16px; }
+/* Tablero: paleta a la izquierda, moodboard a la derecha */
+.id-board { display: grid; grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.5fr); gap: clamp(32px, 5vw, 72px); align-items: start; margin-bottom: 80px; }
+@media (max-width: 900px) { .id-board { grid-template-columns: 1fr; } }
+
+/* Paleta: muestras cuadradas + datos */
+.palette { display: flex; flex-direction: column; border-top: 1px solid var(--color-border); }
+.swatch {
+  display: grid; grid-template-columns: clamp(76px, 7vw, 96px) 1fr; gap: 20px; align-items: center;
+  padding: 14px 0; border: 0; border-bottom: 1px solid var(--color-border); background: none; text-align: left; cursor: copy;
+}
+.swatch__chip {
+  position: relative; aspect-ratio: 1 / 1; display: flex; align-items: flex-end; padding: 8px 10px;
+  box-shadow: inset 0 0 0 1px rgba(40,42,39,.08); transition: transform .3s ease;
+}
+.swatch:hover .swatch__chip { transform: scale(1.04); }
+.swatch__num { font-family: var(--font-display); font-style: italic; font-size: .9rem; opacity: .75; }
+.swatch__info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.swatch__name { font-size: .72rem; letter-spacing: var(--tracking-caps); text-transform: uppercase; font-weight: 500; }
+.swatch__hex { font-size: .8rem; letter-spacing: .14em; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.swatch__rgb { font-size: .66rem; letter-spacing: .08em; color: var(--color-text-muted); opacity: .8; font-variant-numeric: tabular-nums; }
+.swatch__role { font-size: .8rem; color: var(--color-text-muted); margin-top: 4px; }
+.swatch__copied { font-size: .58rem; letter-spacing: .16em; text-transform: uppercase; color: var(--color-sand); opacity: 0; transition: opacity .3s; }
+.swatch.is-copied .swatch__copied { opacity: 1; }
+
+/* Moodboard: piezas de material superpuestas (posiciones en % desde BRAND.identity.moodboard) */
+.moodboard-wrap { margin: 0; }
+.moodboard { position: relative; aspect-ratio: 5 / 4; }
+.mb-tile {
+  position: absolute; background-size: cover; background-position: center;
+  box-shadow: 0 18px 40px rgba(40,42,39,.18), 0 2px 6px rgba(40,42,39,.12);
+  transition: transform .5s ease;
+}
+.mb-tile:hover { transform: translateY(-4px); }
+.mb-tile__label {
+  position: absolute; left: 10px; top: 10px; background: rgba(251,249,245,.9); color: var(--brand-carbon);
+  font-size: .56rem; letter-spacing: .16em; text-transform: uppercase; padding: 4px 8px; white-space: nowrap;
+  max-width: calc(100% - 20px); overflow: hidden; text-overflow: ellipsis;
+}
+.moodboard__caption { margin-top: 28px; font-family: var(--font-display); font-style: italic; font-size: 1.15rem; color: var(--color-text-muted); max-width: 560px; }
+@media (max-width: 600px) { .moodboard { aspect-ratio: 1 / 1; } .mb-tile__label { font-size: .5rem; left: 6px; top: 6px; max-width: calc(100% - 12px); letter-spacing: .1em; } }
+
+/* Lino (textil) dibujado por código */
+.tex--lino {
+  background-color: #D9CEBD;
+  background-image:
+    radial-gradient(ellipse at 30% 30%, rgba(255,255,255,.35), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.10) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(60,50,35,.07) 0 1px, transparent 1px 3px),
+    linear-gradient(160deg, #E2D8C8, #CBBFAC);
+}
+
+.materials { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; }
+@media (max-width: 1100px) { .materials { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 640px) { .materials { grid-template-columns: 1fr 1fr; } }
+.material { display: flex; flex-direction: column; }
+.material__body { flex: 1; display: flex; flex-direction: column; }
+.material__tone {
+  margin-top: auto; padding-top: 14px; display: flex; align-items: center; gap: 10px;
+  font-size: .64rem; letter-spacing: .14em; text-transform: uppercase; color: var(--color-text-muted);
+}
+.material__chip { width: 22px; height: 22px; flex: none; box-shadow: inset 0 0 0 1px rgba(40,42,39,.12); }
+.material { background: var(--color-surface); border: 1px solid var(--color-border); }
+.material__tex { aspect-ratio: 4 / 3; background-size: cover; background-position: center; position: relative; }
+.material__body { padding: 16px 18px 20px; }
+.material__num { font-family: var(--font-display); font-style: italic; color: var(--color-sand); font-size: .95rem; }
+.material__name { font-family: var(--font-display); font-size: 1.5rem; font-weight: 300; margin: 2px 0 6px; }
+.material__role { font-size: .84rem; color: var(--color-text-muted); }
+.material__note {
+  margin-top: 10px; font-size: .74rem; color: var(--color-text); padding: 8px 10px;
+  background: var(--color-bg-alt); border-left: 2px solid var(--color-sand);
+}
+.id-note { margin-top: 28px; font-size: .82rem; color: var(--color-text-muted); max-width: 720px; }
+
+/* Texturas generadas por código (sustituibles por fotos reales con BRAND.identity.materials[].image) */
+.tex--marmol {
+  background-color: #F3EFE8;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='450'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.012' numOctaves='5' seed='11'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.42 0 0 0 0 0.40 0 0 0 0 0.37 1 0 0 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 0 0 0 0.08 0.75 0.08 0 0 0 0'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),
+                    radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.7), transparent 60%),
+                    linear-gradient(135deg, #F6F3EE, #E7E0D5);
+}
+.tex--acero {
+  background-color: #C9CCCE;
+  background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 1px, rgba(0,0,0,.05) 1px 2px, transparent 2px 3px),
+                    linear-gradient(105deg, #B9BDC0 0%, #EEF0F1 28%, #A7ABAE 52%, #E4E6E7 74%, #B4B8BB 100%);
+}
+.tex--madera {
+  background-color: #B58B60;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='450'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.002 0.07' numOctaves='4' seed='5'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.36 0 0 0 0 0.23 0 0 0 0 0.12 1.8 0 0 0 -0.75'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E"),
+                    linear-gradient(180deg, #C29A6E, #A97E53);
+}
+.tex--granito {
+  background-color: #1F201E;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='2'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.78 0 0 0 0 0.77 0 0 0 0 0.74 1 0 0 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='0 0 0 0 0 0 0 0.55 0.9'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+                    radial-gradient(ellipse at 70% 30%, rgba(255,255,255,.08), transparent 60%);
+  background-size: 300px 300px, cover;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   6. MODELOS XR
+   ════════════════════════════════════════════════════════════════════════════ */
+/* Tarjetas selectoras de modelo */
+.model-tabs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 16px; margin-bottom: 28px; }
+.model-tab {
+  text-align: left; background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: var(--radius-md); padding: 0; overflow: hidden; transition: .2s;
+}
+.model-tab:hover { border-color: var(--color-text-muted); }
+.model-tab[aria-selected="true"] { border-color: var(--color-text); box-shadow: inset 0 0 0 1px var(--color-text); }
+.model-tab__thumb { aspect-ratio: 16/9; background: var(--color-surface-2) center/cover no-repeat; }
+.model-tab__body { padding: 12px 14px 14px; }
+.model-tab__index { font-size: .68rem; letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-text-muted); }
+.model-tab__name { font-family: var(--font-display); font-size: 1.3rem; display: block; line-height: 1.2; margin-top: 2px; }
+
+/* Layout visor + panel lateral */
+.xr-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
+@media (max-width: 1000px) { .xr-layout { grid-template-columns: 1fr; } }
+
+/* Visor */
+.xr-viewer {
+  position: relative; aspect-ratio: 16/9; background: var(--color-surface-2);
+  border-radius: var(--radius-md); overflow: hidden; user-select: none; touch-action: none;
+  outline: none;
+}
+.xr-viewer:focus-visible { box-shadow: 0 0 0 2px var(--color-accent); }
+.xr-viewer canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
+.xr-viewer.is-dragging canvas { cursor: grabbing; }
+.xr-viewer:fullscreen { aspect-ratio: auto; border-radius: 0; }
+@media (max-width: 600px) { .xr-viewer { aspect-ratio: 4/3; } }
+
+.xr-loader {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 14px; background: color-mix(in srgb, var(--color-surface-2) 80%, transparent); transition: opacity .4s; z-index: 2;
+}
+.xr-loader.is-hidden { opacity: 0; pointer-events: none; }
+.xr-loader__bar { width: min(260px, 60%); height: 2px; background: var(--color-border); overflow: hidden; }
+.xr-loader__fill { height: 100%; width: 0; background: var(--color-text); transition: width .15s; }
+.xr-loader__label { font-size: .72rem; letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-text-muted); }
+.xr-progress { /* barra fina mientras se cargan los frames restantes en segundo plano */
+  position: absolute; left: 0; bottom: 0; height: 2px; background: var(--color-text); width: 0; transition: width .2s, opacity .6s; z-index: 1;
+}
+.xr-hint {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none;
+  background: rgba(29, 27, 24, .72); color: #fff; padding: 10px 18px; border-radius: 40px;
+  font-size: .78rem; letter-spacing: .06em; transition: opacity .6s; z-index: 1; white-space: nowrap;
+}
+.xr-hint.is-hidden { opacity: 0; }
+.xr-hud {
+  position: absolute; top: 12px; left: 12px; z-index: 1; font-size: .68rem; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--color-text-muted); background: color-mix(in srgb, var(--color-surface) 80%, transparent);
+  padding: 4px 10px; border-radius: 20px; font-variant-numeric: tabular-nums;
+}
+.xr-error { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; color: var(--color-text); z-index: 3; background: var(--color-surface-2); font-size: .95rem; }
+.xr-error .eyebrow { margin-bottom: 10px; }
+.model-tab__thumb.is-pending {
+  display: flex; align-items: center; justify-content: center; font-size: .66rem; letter-spacing: var(--tracking-caps);
+  text-transform: uppercase; color: var(--color-text-muted);
+  background: repeating-linear-gradient(135deg, var(--color-surface-2) 0 12px, var(--color-bg-alt) 12px 24px);
+}
+.xr-error.is-visible { display: flex; }
+
+/* Barra de controles */
+.xr-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
+.xr-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.xr-btn {
+  min-width: 38px; height: 38px; padding: 0 12px; border: 1px solid var(--color-border); background: var(--color-surface);
+  border-radius: var(--radius-sm); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: .15s;
+}
+.xr-btn:hover { border-color: var(--color-text); }
+.xr-btn.is-active { background: var(--color-text); color: var(--color-bg); border-color: var(--color-text); }
+.xr-btn svg { width: 16px; height: 16px; }
+.xr-range { display: flex; align-items: center; gap: 8px; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--color-text-muted); }
+.xr-range input { width: 110px; accent-color: var(--color-text); }
+
+/* Panel lateral del modelo */
+.panel { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 24px; }
+.panel + .panel { margin-top: 16px; }
+.panel h3 { font-size: 1.9rem; margin: 6px 0 10px; }
+.panel__desc { color: var(--color-text-muted); font-size: .95rem; }
+.specs { margin: 18px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-size: .85rem; }
+.specs dt { color: var(--color-text-muted); }
+.specs dd { margin: 0; text-align: right; }
+.panel__title { font-size: .72rem; letter-spacing: var(--tracking-caps); text-transform: uppercase; margin-bottom: 12px; color: var(--color-text-muted); }
+
+/* Lista de descargas (se reutiliza en panel y en sección de descargas) */
+.dl-list { list-style: none; margin: 0; padding: 0; }
+.dl-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--color-border); }
+.dl-item:first-child { border-top: 0; }
+.dl-ext {
+  flex: none; width: 46px; height: 46px; border: 1px solid var(--color-border); border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center; font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 500;
+}
+.dl-info { flex: 1; min-width: 0; }
+.dl-label { display: block; font-size: .92rem; font-weight: 400; }
+.dl-meta { display: flex; align-items: center; gap: 6px; font-size: .74rem; color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dl-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--color-border); flex: none; }
+.dl-item[data-status="ok"] .dl-dot { background: var(--color-ok); }
+.dl-item[data-status="pending"] .dl-dot { background: var(--color-warn); }
+.dl-item[data-status="missing"] .dl-dot { background: var(--color-missing); }
+.dl-action {
+  flex: none; width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--color-border); border-radius: var(--radius-sm); text-decoration: none; transition: .15s;
+}
+.dl-action:hover { background: var(--color-text); color: var(--color-bg); border-color: var(--color-text); }
+.dl-action[aria-disabled="true"] { opacity: .35; pointer-events: none; }
+.dl-action svg { width: 16px; height: 16px; }
+
+/* Sección de descargas */
+.dl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   7. GALERÍA DE RENDERS (scroll horizontal)
+   ════════════════════════════════════════════════════════════════════════════ */
+.gallery-tools { display: flex; align-items: center; gap: 8px; }
+.gallery-count { font-size: .74rem; letter-spacing: .1em; text-transform: uppercase; color: var(--color-text-muted); margin-right: 8px; }
+.gallery {
+  display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+  padding: 4px var(--gutter) 24px; scroll-padding: 0 var(--gutter);
+  scrollbar-width: thin; scrollbar-color: var(--color-text-muted) transparent; cursor: grab;
+}
+.gallery.is-dragging { cursor: grabbing; scroll-snap-type: none; scroll-behavior: auto; }
+.gallery::-webkit-scrollbar { height: 4px; }
+.gallery::-webkit-scrollbar-thumb { background: var(--color-text-muted); }
+.gallery-item {
+  flex: none; height: clamp(260px, 52vh, 560px); scroll-snap-align: start; position: relative; margin: 0;
+  background: var(--color-surface-2); border-radius: var(--radius-md); overflow: hidden;
+}
+.gallery-item img { height: 100%; width: auto; max-width: none; object-fit: cover; transition: transform .6s ease; pointer-events: none; }
+.gallery-item:hover img { transform: scale(1.03); }
+.gallery-item button { position: absolute; inset: 0; background: none; border: 0; padding: 0; cursor: zoom-in; }
+.gallery-item figcaption {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 16px 12px; color: #fff; font-size: .8rem; letter-spacing: .06em;
+  background: linear-gradient(transparent, rgba(0,0,0,.55)); pointer-events: none;
+}
+.gallery-empty {
+  margin: 0 var(--gutter); padding: 48px 24px; border: 1px dashed var(--color-border); border-radius: var(--radius-md);
+  text-align: center; color: var(--color-text-muted); font-size: .92rem;
+}
+.gallery-empty code { background: var(--color-surface-2); padding: 2px 6px; border-radius: 3px; color: var(--color-text); }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   7b. MOBILIARIO · posts con ficha técnica (scroll lateral)
+   ════════════════════════════════════════════════════════════════════════════ */
+.feed-intro { max-width: 560px; color: var(--color-text-muted); margin: -24px 0 40px; font-size: .95rem; }
+.feed {
+  display: flex; gap: 24px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+  padding: 4px max(var(--gutter), calc((100vw - var(--max-width)) / 2 + var(--gutter))) 28px;
+  scroll-padding: 0 max(var(--gutter), calc((100vw - var(--max-width)) / 2 + var(--gutter)));
+  scrollbar-width: thin; scrollbar-color: var(--color-text-muted) transparent;
+}
+.feed::-webkit-scrollbar { height: 4px; }
+.feed::-webkit-scrollbar-thumb { background: var(--color-text-muted); }
+
+/* Tarjeta tipo post */
+.post {
+  flex: none; width: min(580px, 86vw); scroll-snap-align: start; background: var(--color-surface);
+  border: 1px solid var(--color-border); display: flex; flex-direction: column;
+}
+.post__head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
+.post__avatar {
+  width: 36px; height: 36px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center;
+  background: var(--color-dark); color: var(--color-dark-ink); padding: 0 6px;
+}
+.post__avatar .logo { width: 100%; }
+.post__who { flex: 1; min-width: 0; line-height: 1.25; }
+.post__who strong { display: block; font-weight: 500; font-size: .82rem; }
+.post__who span { font-size: .7rem; color: var(--color-text-muted); letter-spacing: .04em; }
+.post__index { font-family: var(--font-display); font-style: italic; color: var(--color-sand); }
+
+/* Carrusel interno del post (renders + ficha técnica) */
+/* Formato horizontal 16:9, igual que los renders (cámbialo aquí si usas otra proporción) */
+.carousel { position: relative; aspect-ratio: 16 / 9; background: var(--color-surface-2); overflow: hidden; }
+.carousel__track { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; scroll-behavior: smooth; }
+.carousel__track::-webkit-scrollbar { display: none; }
+.carousel__slide { flex: none; width: 100%; height: 100%; scroll-snap-align: center; position: relative; }
+.carousel__slide img { width: 100%; height: 100%; object-fit: contain; }
+.carousel__slide--cover img { object-fit: cover; }
+.carousel__slide--ficha { background: #fff; }
+.carousel__slide--ficha img { padding: 6%; }
+.carousel__tag {
+  position: absolute; top: 12px; left: 12px; background: rgba(17,17,17,.78); color: #fff; font-size: .6rem;
+  letter-spacing: .16em; text-transform: uppercase; padding: 5px 10px;
+}
+.carousel__count {
+  position: absolute; top: 12px; right: 12px; background: rgba(17,17,17,.6); color: #fff; font-size: .66rem;
+  padding: 3px 9px; border-radius: 20px; font-variant-numeric: tabular-nums;
+}
+.carousel__nav {
+  position: absolute; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; border-radius: 50%; border: 0;
+  background: rgba(255,255,255,.88); color: #111; display: flex; align-items: center; justify-content: center;
+  font-size: .8rem; opacity: 0; transition: opacity .2s; box-shadow: 0 1px 6px rgba(0,0,0,.15);
+}
+.carousel:hover .carousel__nav, .carousel:focus-within .carousel__nav { opacity: 1; }
+.carousel__nav[hidden] { display: none; }
+.carousel__nav--prev { left: 10px; }
+.carousel__nav--next { right: 10px; }
+.carousel__dots { display: flex; justify-content: center; gap: 5px; padding: 12px 0 0; min-height: 18px; }
+.carousel__dots span { width: 5px; height: 5px; border-radius: 50%; background: var(--color-border); transition: background .2s, transform .2s; }
+.carousel__dots span.is-active { background: var(--color-text); transform: scale(1.2); }
+.carousel__empty {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--color-text-muted);
+  font-size: .66rem; letter-spacing: var(--tracking-caps); text-transform: uppercase;
+  background: repeating-linear-gradient(135deg, var(--color-surface-2) 0 14px, var(--color-bg-alt) 14px 28px);
+}
+
+.post__body { padding: 6px 18px 20px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+.post__name { font-family: var(--font-display); font-size: 1.7rem; font-weight: 300; line-height: 1.1; }
+.measures { display: flex; gap: 0; border: 1px solid var(--color-border); }
+.measure { flex: 1; padding: 9px 10px; text-align: center; border-left: 1px solid var(--color-border); }
+.measure:first-child { border-left: 0; }
+.measure b { display: block; font-weight: 400; font-size: 1rem; font-variant-numeric: tabular-nums; }
+.measure span { font-size: .58rem; letter-spacing: .16em; text-transform: uppercase; color: var(--color-text-muted); }
+.measures--text { padding: 9px 12px; font-size: .9rem; }
+.post__desc { font-size: .9rem; color: var(--color-text-muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.post__meta { font-size: .8rem; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; }
+.post__meta dt { color: var(--color-text-muted); font-size: .64rem; letter-spacing: .16em; text-transform: uppercase; padding-top: 2px; }
+.post__meta dd { margin: 0; }
+.post__actions { margin-top: auto; display: flex; gap: 8px; padding-top: 6px; }
+.post__actions .btn { min-width: 0; flex: 1; padding: 12px 14px; }
+.post--placeholder .post__name, .post--placeholder .post__desc { color: var(--color-text-muted); }
+
+/* Ficha ampliada (modal tipo post de escritorio) */
+.post-modal {
+  position: fixed; inset: 0; z-index: 110; background: rgba(15, 14, 12, .86); display: none;
+  align-items: center; justify-content: center; padding: clamp(0px, 3vw, 40px);
+}
+.post-modal.is-open { display: flex; }
+.post-modal__box {
+  width: min(1180px, 100%); max-height: 100%; background: var(--color-surface); display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr); overflow: hidden;
+}
+.post-modal .carousel { aspect-ratio: auto; height: min(78vh, 760px); }
+.post-modal__info { padding: 32px 32px 28px; overflow-y: auto; max-height: min(78vh, 760px); display: flex; flex-direction: column; gap: 18px; }
+.post-modal__info .post__name { font-size: 2.4rem; }
+.post-modal__info .post__desc { -webkit-line-clamp: unset; display: block; font-size: .95rem; }
+.post-modal__close {
+  position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.35); background: none; color: #fff; font-size: 1.1rem;
+}
+.spec-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.spec-table th, .spec-table td { padding: 11px 0; border-top: 1px solid var(--color-border); text-align: left; vertical-align: top; }
+.spec-table th { width: 38%; font-weight: 400; font-size: .64rem; letter-spacing: .16em; text-transform: uppercase; color: var(--color-text-muted); padding-top: 13px; }
+@media (max-width: 860px) {
+  .post-modal { padding: 0; }
+  .post-modal__box { grid-template-columns: 1fr; height: 100%; overflow-y: auto; }
+  .post-modal .carousel { height: auto; aspect-ratio: 16 / 9; }
+  .post-modal__info { max-height: none; overflow: visible; padding: 24px 20px 40px; }
+  .post-modal__close { background: rgba(17,17,17,.6); z-index: 2; }
+}
+
+/* Lightbox */
+.lightbox {
+  position: fixed; inset: 0; z-index: 100; background: rgba(15, 14, 12, .94); display: none;
+  align-items: center; justify-content: center; padding: 56px 16px;
+}
+.lightbox.is-open { display: flex; }
+.lightbox img { max-height: 100%; max-width: 100%; object-fit: contain; }
+.lightbox__caption { position: absolute; bottom: 16px; left: 0; right: 0; text-align: center; color: #ddd; font-size: .82rem; letter-spacing: .06em; }
+.lightbox__btn {
+  position: absolute; background: none; border: 1px solid rgba(255,255,255,.3); color: #fff; width: 44px; height: 44px;
+  border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+}
+.lightbox__btn:hover { background: rgba(255,255,255,.12); }
+.lightbox__close { top: 12px; right: 12px; }
+.lightbox__prev { left: 12px; top: 50%; transform: translateY(-50%); }
+.lightbox__next { right: 12px; top: 50%; transform: translateY(-50%); }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   8. FOOTER
+   ════════════════════════════════════════════════════════════════════════════ */
+.footer { background: var(--color-dark); color: var(--color-dark-ink); padding: clamp(64px, 9vw, 112px) 0 36px; }
+.footer__logo { width: min(520px, 78vw); margin: 0 auto 28px; }
+.footer__tag { text-align: center; font-size: .66rem; letter-spacing: var(--tracking-caps); text-transform: uppercase; opacity: .7; }
+.footer__nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 32px; margin: 44px 0 56px; }
+.footer__nav a { text-decoration: none; font-size: .68rem; letter-spacing: var(--tracking-caps); text-transform: uppercase; opacity: .78; }
+.footer__nav a:hover { opacity: 1; }
+.footer__bottom {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; padding-top: 24px;
+  border-top: 1px solid color-mix(in srgb, var(--color-dark-ink) 16%, transparent);
+}
+.footer__note { font-size: .74rem; opacity: .6; max-width: 560px; }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   9. AJUSTES DE IDENTIDAD (editorial, minimalista)
+   ════════════════════════════════════════════════════════════════════════════ */
+.section-head h2 { font-weight: 300; letter-spacing: -.01em; }
+.section-head p { font-size: .95rem; }
+.model-tab { border-color: transparent; background: transparent; }
+.model-tab__thumb { transition: transform .6s ease; }
+.model-tab:hover .model-tab__thumb { transform: scale(1.02); }
+.model-tab[aria-selected="true"] { box-shadow: none; border-color: transparent; }
+.model-tab[aria-selected="true"] .model-tab__body { border-top-color: var(--color-text); }
+.model-tab__body { padding: 14px 0 6px; border-top: 1px solid var(--color-border); margin-top: 12px; transition: border-color .3s; }
+.model-tab__name { font-size: 1.45rem; font-weight: 300; }
+.xr-btn { font-size: .66rem; letter-spacing: .16em; }
+.panel { border-color: var(--color-border); }
+.panel h3 { font-weight: 300; }
+.value { padding: 40px 32px; }
+.value h4 { font-weight: 300; }
+.value__num { font-style: italic; color: var(--color-sand); }
+.about-block h3, .product h3 { font-weight: 300; }
+.dl-ext { font-size: .6rem; letter-spacing: .14em; }
+</style>
+</head>
+
+<body>
+
+<!-- Aviso que aparece solo si se abre el archivo con doble clic (file://) -->
+<div class="notice" id="fileNotice">
+  Estás abriendo el archivo directamente. Para que la galería y el estado de descargas funcionen,
+  ábrelo con <code>iniciar_showroom.bat</code> o <code>python sync_renders.py --serve --open</code>.
+</div>
+
+<!-- ═════════════ CABECERA ═════════════ -->
+<header class="header" id="header">
+  <div class="header__inner">
+    <!-- Logo a la izquierda: el archivo se define en BRAND.logo (ver <script>). -->
+    <a href="#inicio" class="brand-mark" aria-label="Massimo Dutti · Inicio">
+      <span class="logo" data-logo role="img" aria-label="Massimo Dutti"></span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="#identidad">Identidad</a>
+      <a href="#marca">Marca</a>
+      <a href="#galeria">Tienda</a>
+      <a href="#mobiliario">Mobiliario</a>
+      <a href="#modelos">Modelos XR</a>
+      <a href="#descargas">Descargas</a>
+    </nav>
+    <a href="#modelos" class="header__action">Explorar XR</a>
+    <button class="nav-toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M3 8h18M3 16h18"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- ═════════════ HERO / PRESENTACIÓN ═════════════
+       Textos: BRAND.hero  ·  Fondo: BRAND.hero.background (o primer render). -->
+  <section class="hero" id="inicio">
+    <!-- Carrusel de fondo: renders de las carpetas de Renders (nunca frames XR). Ver BRAND.hero.slideshow -->
+    <div class="hero__bg" id="heroBgA"></div>
+    <div class="hero__bg" id="heroBgB"></div>
+    <!-- Videos de fondo (carpeta Videos/). Si hay videos, sustituyen al carrusel. Ver BRAND.hero.video -->
+    <video class="hero__video" id="heroVideoA" playsinline muted preload="auto" aria-hidden="true"></video>
+    <video class="hero__video" id="heroVideoB" playsinline muted preload="auto" aria-hidden="true"></video>
+    <button class="hero__sound" id="heroSound" type="button" aria-pressed="false" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+        <path d="M4 9v6h4l5 4V5L8 9H4z"/>
+        <path class="hero__sound-on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>
+        <path class="hero__sound-off" d="M17 9l5 6M22 9l-5 6"/>
+      </svg>
+      <span id="heroSoundLabel">Activar sonido</span>
+    </button>
+    <div class="hero__slide" id="heroSlide" aria-hidden="true">
+      <div class="hero__slide-bar"><span id="heroSlideBar"></span></div>
+      <div><span id="heroSlideNum"></span><span class="hero__slide-label" id="heroSlideLabel"></span></div>
+    </div>
+    <div class="container">
+      <p class="eyebrow" data-brand="hero.eyebrow"></p>
+      <!-- El logo es el título principal; el texto oculto queda para buscadores y lectores de pantalla -->
+      <h1 class="hero__logo">
+        <span class="logo" data-logo aria-hidden="true"></span>
+        <span class="visually-hidden" data-brand="name"></span>
+      </h1>
+      <p class="hero__text" data-brand="hero.text"></p>
+      <div class="hero__actions">
+        <div class="hero__cta">
+          <a href="#modelos" class="btn btn--solid" data-brand="hero.ctaPrimary"></a>
+          <p class="hero__cta-note" data-brand="hero.ctaPrimaryNote"></p>
+        </div>
+        <div class="hero__cta">
+          <a href="#mobiliario" class="btn" data-brand="hero.ctaSecondary"></a>
+          <p class="hero__cta-note" data-brand="hero.ctaSecondaryNote"></p>
+        </div>
+      </div>
+    </div>
+    <a href="#identidad" class="hero__scroll">Descubrir</a>
+  </section>
+
+  <!-- ═════════════ IDENTIDAD VISUAL (paleta + materialidad) ═════════════
+       Va justo después de la portada. Datos: BRAND.identity (ver <script>). -->
+  <section class="section section--alt" id="identidad">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow" data-brand="identity.eyebrow"></p>
+          <h2 data-brand="identity.title"></h2>
+        </div>
+        <p data-brand="identity.intro"></p>
+      </div>
+
+      <!-- Tablero: paleta (izquierda) + moodboard de materialidad (derecha) -->
+      <div class="id-board">
+        <div class="id-board__palette">
+          <p class="id-subtitle">Paleta de colores</p>
+          <div class="palette" id="palette"></div>
+        </div>
+        <figure class="moodboard-wrap">
+          <div class="moodboard" id="moodboard" role="img" aria-label="Moodboard de materiales del showroom"></div>
+          <figcaption class="moodboard__caption" data-brand="identity.moodboardCaption"></figcaption>
+        </figure>
+      </div>
+
+      <p class="id-subtitle">Materiales principales</p>
+      <div class="materials" id="materials"></div>
+      <p class="id-note" data-brand="identity.note"></p>
+    </div>
+  </section>
+
+  <!-- ═════════════ MARCA ═════════════
+       Propuesta, enfoque, valores y producto. Textos: BRAND.about -->
+  <section class="section" id="marca">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow" data-brand="about.eyebrow"></p>
+          <h2 data-brand="about.title"></h2>
+        </div>
+        <p data-brand="about.intro"></p>
+      </div>
+
+      <div class="about-grid">
+        <article class="about-block">
+          <p class="eyebrow">Propuesta</p>
+          <h3 data-brand="about.proposal.title"></h3>
+          <dl class="about-list" id="proposalList"></dl>
+        </article>
+        <article class="about-block">
+          <p class="eyebrow">Enfoque de diseño</p>
+          <h3 data-brand="about.approach.title"></h3>
+          <dl class="about-list" id="approachList"></dl>
+        </article>
+      </div>
+
+      <!-- Concepto (imagen + texto): BRAND.about.product -->
+      <div class="product">
+        <!-- Carrusel del concepto (BRAND.about.product.slideshow): mismas imágenes que la portada -->
+        <div class="product__media" id="productMedia" role="img" aria-label="Renders del concepto">
+          <div class="product__bg" id="conceptBgA"></div>
+          <div class="product__bg" id="conceptBgB"></div>
+          <div class="hero__slide product__slide" id="conceptSlide" aria-hidden="true">
+            <div class="hero__slide-bar"><span id="conceptSlideBar"></span></div>
+            <div><span id="conceptSlideNum"></span><span class="hero__slide-label" id="conceptSlideLabel"></span></div>
+          </div>
+        </div>
+        <div>
+          <p class="eyebrow" data-brand="about.product.eyebrow"></p>
+          <h3 data-brand="about.product.title"></h3>
+          <p data-brand="about.product.text"></p>
+          <ul id="productPoints"></ul>
+        </div>
+      </div>
+
+      <!-- Valores rectores: se generan desde BRAND.about.values -->
+      <p class="values-title">Valores rectores</p>
+      <div class="values" id="values"></div>
+    </div>
+  </section>
+
+  <!-- ═════════════ RENDERS DE LA TIENDA ═════════════
+       Va justo después de los valores rectores (orden del speech de venta).
+       Se alimenta de renders.json → "generales" (carpeta Renders/Renders Generales/). -->
+  <section class="section section--alt" id="galeria">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow" data-brand="gallery.eyebrow"></p>
+          <h2 data-brand="gallery.title"></h2>
+        </div>
+        <div class="gallery-tools">
+          <span class="gallery-count" id="galleryCount"></span>
+          <button class="xr-btn" id="galleryPrev" aria-label="Anterior">←</button>
+          <button class="xr-btn" id="galleryNext" aria-label="Siguiente">→</button>
+          <button class="xr-btn" id="galleryReload" title="Volver a leer renders.json">Actualizar</button>
+        </div>
+      </div>
+    </div>
+    <div class="gallery" id="gallery" tabindex="0" aria-label="Galería de renders"></div>
+  </section>
+
+  <!-- ═════════════ MOBILIARIO (un post por mueble) ═════════════
+       Se alimenta de renders.json → "muebles" (carpeta Renders/Renders de Cada mueble/
+       + muebles.txt). Cada post: render(s), ficha técnica, medidas y descripción. -->
+  <section class="section" id="mobiliario">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow" data-brand="furniture.eyebrow"></p>
+          <h2 data-brand="furniture.title"></h2>
+        </div>
+        <div class="gallery-tools">
+          <span class="gallery-count" id="feedCount"></span>
+          <button class="xr-btn" id="feedPrev" aria-label="Anterior">←</button>
+          <button class="xr-btn" id="feedNext" aria-label="Siguiente">→</button>
+        </div>
+      </div>
+      <p class="feed-intro" data-brand="furniture.intro"></p>
+    </div>
+    <div class="feed" id="feed" tabindex="0" aria-label="Mobiliario"></div>
+  </section>
+
+  <!-- ═════════════ MODELOS XR ═════════════
+       Las tarjetas y el visor se generan desde XR_MODELS (ver <script>). -->
+  <section class="section section--alt" id="modelos">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow" data-brand="xr.eyebrow"></p>
+          <h2 data-brand="xr.title"></h2>
+        </div>
+        <p data-brand="xr.intro"></p>
+      </div>
+
+      <div class="model-tabs" id="modelTabs" role="tablist" aria-label="Modelos XR"></div>
+
+      <div class="xr-layout">
+        <div>
+          <!-- Contenedor del visor; cada modelo crea su propio <canvas> dentro. -->
+          <div class="xr-viewer" id="xrStage" tabindex="0" aria-label="Visor XR: arrastra para girar">
+            <div class="xr-hud" id="xrHud">—</div>
+            <div class="xr-hint" id="xrHint">Arrastra para girar ↔ ↕</div>
+            <div class="xr-progress" id="xrProgress"></div>
+            <div class="xr-loader" id="xrLoader">
+              <div class="xr-loader__bar"><div class="xr-loader__fill" id="xrLoaderFill"></div></div>
+              <div class="xr-loader__label" id="xrLoaderLabel">Cargando</div>
+            </div>
+            <div class="xr-error" id="xrError"></div>
+          </div>
+
+          <!-- Controles del visor -->
+          <div class="xr-toolbar">
+            <div class="xr-group" id="xrKeyViews" aria-label="Vistas clave"></div>
+            <div class="xr-group">
+              <label class="xr-range" title="Sensibilidad de arrastre">
+                Sens.
+                <input type="range" id="xrSensitivity" min="0.3" max="2.5" step="0.1" value="1">
+              </label>
+              <button class="xr-btn" id="xrZoomOut" title="Alejar (−)" aria-label="Alejar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14"/></svg>
+              </button>
+              <button class="xr-btn" id="xrZoomIn" title="Acercar (+)" aria-label="Acercar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+              <button class="xr-btn" id="xrAuto" title="Auto-rotación (A)" aria-label="Auto-rotación">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/></svg>
+              </button>
+              <button class="xr-btn" id="xrReset" title="Reiniciar vista (0)" aria-label="Reiniciar vista">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12a8 8 0 1 0 2.34-5.66M4 4v4h4"/></svg>
+              </button>
+              <button class="xr-btn" id="xrFull" title="Pantalla completa (F)" aria-label="Pantalla completa">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel lateral: info + descargas del modelo activo -->
+        <aside>
+          <div class="panel">
+            <p class="eyebrow" id="xrIndex"></p>
+            <h3 id="xrName"></h3>
+            <p class="panel__desc" id="xrDesc"></p>
+            <dl class="specs" id="xrSpecs"></dl>
+          </div>
+          <div class="panel">
+            <p class="panel__title">Archivos técnicos</p>
+            <ul class="dl-list" id="xrDownloads"></ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════ DESCARGAS ═════════════
+       Resumen de archivos de todos los modelos + archivos generales del proyecto. -->
+  <section class="section" id="descargas">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow" data-brand="downloads.eyebrow"></p>
+          <h2 data-brand="downloads.title"></h2>
+        </div>
+        <p data-brand="downloads.intro"></p>
+      </div>
+      <div class="dl-grid" id="downloadsGrid"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer__logo"><span class="logo" data-logo role="img" aria-label="Massimo Dutti"></span></div>
+    <p class="footer__tag" data-brand="footer.tagline"></p>
+    <nav class="footer__nav" aria-label="Secciones">
+      <a href="#identidad">Identidad</a>
+      <a href="#marca">Marca</a>
+      <a href="#galeria">Tienda</a>
+      <a href="#mobiliario">Mobiliario</a>
+      <a href="#modelos">Modelos XR</a>
+      <a href="#descargas">Descargas</a>
+    </nav>
+    <div class="footer__bottom">
+      <p class="footer__note" data-brand="footer.note"></p>
+      <p class="footer__note" data-brand="footer.credits"></p>
+    </div>
+  </div>
+</footer>
+
+<!-- Lightbox de la galería -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Render ampliado">
+  <button class="lightbox__btn lightbox__close" id="lbClose" aria-label="Cerrar">✕</button>
+  <button class="lightbox__btn lightbox__prev" id="lbPrev" aria-label="Anterior">←</button>
+  <img id="lbImg" alt="">
+  <button class="lightbox__btn lightbox__next" id="lbNext" aria-label="Siguiente">→</button>
+  <div class="lightbox__caption" id="lbCaption"></div>
+</div>
+
+<!-- Ficha ampliada de un mueble (se rellena desde JS) -->
+<div class="post-modal" id="postModal" role="dialog" aria-modal="true" aria-label="Ficha del mueble">
+  <button class="post-modal__close" id="postModalClose" aria-label="Cerrar">✕</button>
+  <div class="post-modal__box" id="postModalBox"></div>
+</div>
+
+<script>
+/* ════════════════════════════════════════════════════════════════════════════
+   ██  CONFIGURACIÓN  ██   (todo lo editable está en este bloque)
+   ════════════════════════════════════════════════════════════════════════════ */
+
+/* ────────────────────────────────────────────────────────────────────────────
+   A) BRAND · Textos y datos de la marca
+   ────────────────────────────────────────────────────────────────────────────
+   • Son MARCADORES provisionales: se reemplazarán con los textos de Canva.
+   • logo: ruta al logo en SVG (recomendado) o PNG con fondo transparente.
+     Se colorea solo (blanco en la portada, negro en la cabecera al hacer
+     scroll). Si cambias de logo, ajusta también --logo-ratio en :root
+     (ancho / alto del viewBox del SVG). Vacío = se muestra el nombre en texto.
+   • hero.background: nombre de un render de ./Renders/ (ej. "fachada.jpg")
+     o ruta completa. Si está vacío se usa el primer render de renders.json.
+   ──────────────────────────────────────────────────────────────────────────── */
+const BRAND = {
+  name: "Massimo Dutti",
+  logo: "MassimoDutti_Logo/MassimoDutti_Logo.svg",
+  logoAlt: "Massimo Dutti",
+
+  hero: {
+    eyebrow: "Showroom digital · Festival Playa 2026",
+    text: "Elegancia serena en pleno festival de playa: un refugio táctil y contemporáneo donde el diseño de mobiliario eleva la experiencia de Massimo Dutti frente al entorno costero.",
+    ctaPrimary: "Explorar modelos XR",
+    ctaPrimaryNote: "Recorrido interactivo 3D/XR para validar escalas, materiales y circulación espacial.",
+    ctaSecondary: "Ver mobiliario",
+    ctaSecondaryNote: "Las piezas diseñadas: su función, medidas y materialidad.",
+    // Primera imagen del carrusel de portada (key visual). Vacío = KeyVisual detectado o primer render.
+    background: "Renders/Renders de Cada mueble/Mueble_Palmera.png",
+    /* Carrusel de portada: recorre TODAS las imágenes de Renders/ (key visual, renders
+       generales y renders de muebles; nunca las fichas técnicas ni los frames XR).
+       Las imágenes nuevas que agregues a las carpetas aparecen solas (se relee renders.json). */
+    /* VIDEO DE FONDO: si la carpeta Videos/ tiene videos, se reproducen en bucle
+       (uno tras otro) en lugar del carrusel. El volumen baja al hacer scroll y queda
+       en silencio (y en pausa) cuando la portada sale de pantalla.
+       Nota: los navegadores no permiten sonido automático sin interacción; el video
+       arranca en silencio y el sonido se activa con el primer clic/tecla del visitante
+       (o con el botón "Activar sonido"). */
+    video: {
+      enabled: true,
+      volume: 0.8,                   // volumen máximo (0–1) con la portada completa a la vista
+      fadeCurve: 1.6,                // >1 = baja más rápido al empezar a hacer scroll
+      unmuteOnFirstInteraction: true // true = el primer clic/tecla en la página activa el sonido
+    },
+    slideshow: {
+      enabled: true,
+      interval: 8000,      // ms que dura cada imagen (8 s)
+      refresh: 60000,      // ms entre relecturas de renders.json para detectar imágenes nuevas
+      shuffle: false       // true = orden aleatorio
+    }
+  },
+
+  /* IDENTIDAD VISUAL · paleta oficial y materialidad del showroom.
+     Si cambias un color aquí, cámbialo también en :root (--brand-*).
+     materials[].texture: "marmol" | "acero" | "madera" | "granito" (textura dibujada por código)
+     materials[].image:   ruta a una foto/textura real (si existe, sustituye a la textura de código) */
+  identity: {
+    eyebrow: "Identidad visual",
+    title: "Paleta y materialidad",
+    intro: "Una paleta cálida y natural que traslada el espíritu de Massimo Dutti a un club de playa: tonos de marfil, roble y piedra, con el verde del fairway como acento y el carbón como contraste.",
+    palette: [
+      { name: "Marfil cálido", hex: "#F2EDE3", role: "Fondos, muros y superficies amplias" },
+      { name: "Roble natural", hex: "#B58B60", role: "Madera del mobiliario y acentos cálidos" },
+      { name: "Verde fairway", hex: "#485742", role: "Vegetación y acento de marca" },
+      { name: "Piedra caliza", hex: "#D5CABB", role: "Mármol, bases y transiciones" },
+      { name: "Carbón",        hex: "#282A27", role: "Piso de granito, texto y contraste" }
+    ],
+    /* tone = tono de la paleta con el que se relaciona el material ({ name, hex }) */
+    materials: [
+      { name: "Mármol",            texture: "marmol",  image: "assets/materiales/marmol_blanco.png", position: "center 55%",
+        tone: { name: "Marfil cálido", hex: "#F2EDE3" }, role: "Superficies de exhibición, bases y pedestales." },
+      { name: "Acero inoxidable",  texture: "acero",   image: "assets/materiales/acero_inoxidable.png", position: "center",
+        tone: { name: "Plata satinada", hex: "#C9CBCC" }, role: "Estructuras, barras de colgado y detalles metálicos." },
+      { name: "Madera de haya",    texture: "madera",  image: "assets/materiales/madera_lamas.webp",
+        tone: { name: "Roble natural", hex: "#B58B60" }, role: "Mobiliario principal y lamas.",
+        note: "Acabado cálido tipo roble natural, unificado en todas las piezas para evitar inconsistencias." },
+      { name: "Granito negro",     texture: "granito", image: "assets/materiales/granito_negro.webp",
+        tone: { name: "Carbón", hex: "#282A27" }, role: "Piso del showroom." },
+      { name: "Textil · lino",     texture: "lino",    image: "assets/materiales/textil_lino.png", position: "50% 55%", size: "230%",
+        tone: { name: "Piedra caliza", hex: "#D5CABB" }, role: "Cortinas de vestidores, cojines y tapizados." }
+    ],
+    note: "Texturas de referencia en assets/materiales/.",
+
+    /* MOODBOARD (derecha de la paleta). Cada pieza se coloca en % dentro del tablero:
+         x, y = esquina superior izquierda · w, h = ancho y alto · z = capa (más alto = encima)
+         image  = foto (assets/materiales/...)  ·  texture = "acero" | "lino" | "marmol" | "madera" | "granito"
+         position = encuadre de la foto (CSS background-position)  ·  label = etiqueta (vacío = sin etiqueta) */
+    moodboardCaption: "Una selección de materiales naturales y duraderos que refuerzan la identidad de Massimo Dutti y la atmósfera de un club privado de verano.",
+    moodboard: [
+      { label: "Vegetación",        image: "assets/materiales/palmera.webp",       position: "center 30%", x: 54, y: 0,  w: 46, h: 64, z: 1 },
+      { label: "Madera · roble",    image: "assets/materiales/madera_lamas.webp",  position: "center",     x: 24, y: 12, w: 30, h: 64, z: 2 },
+      { label: "Textil · lino",     image: "assets/materiales/textil_lino.png",    position: "50% 55%", size: "260%", x: 0, y: 58, w: 34, h: 36, z: 1 },
+      { label: "Mármol",            image: "assets/materiales/marmol_blanco.png",  position: "center 52%", x: 46, y: 40, w: 38, h: 36, z: 3 },
+      { label: "Granito negro",     image: "assets/materiales/granito_negro.webp", position: "center",     x: 18, y: 70, w: 42, h: 30, z: 4 },
+      { label: "Acero inoxidable",  image: "assets/materiales/acero_inoxidable.png", position: "center",  x: 72, y: 70, w: 28, h: 26, z: 4 }
+    ]
+  },
+
+  about: {
+    eyebrow: "La marca",
+    title: "Propuesta y enfoque",
+    intro: "Massimo Dutti representa sofisticación atemporal, sobriedad y cuidado por el detalle. Llevar esta identidad a un festival de playa de Inditex exige traducir esa elegancia a un formato efímero, luminoso y táctil, capaz de ofrecer pausa y distinción en medio de un entorno festivo de alta energía.",
+    // Cada bloque: título + lista de puntos { label, text }
+    proposal: {
+      title: "Un respiro curado",
+      items: [
+        { label: "Qué ofrece la marca", text: "Una curaduría estética depurada y un espacio de respiro frente al estímulo constante del festival." },
+        { label: "Experiencia del espacio", text: "Calma, frescura visual, cercanía con materias nobles y una sensación de exclusividad relajada —sin rigidez ni artificialidad— que invite a detenerse, recorrer y habitar el lugar." }
+      ]
+    },
+    approach: {
+      title: "CX, UX espacial y mobiliario",
+      items: [
+        { label: "Recorrido · UX espacial", text: "Flujos abiertos y legibles que guían al visitante desde la fachada y el acceso hacia las zonas de exhibición y pausa, evitando cuellos de botella y saturación visual." },
+        { label: "Público", text: "Asistentes al festival con sensibilidad estética que valoran el buen diseño, la comodidad y una alternativa sofisticada dentro del evento." },
+        { label: "Materiales y paleta", text: "Mármol, acero inoxidable, madera de haya en tono roble natural y piso de granito negro, articulados con la paleta de marca.", swatches: true }
+      ]
+    },
+    // Cuatro valores rectores; se numeran solos (01–04).
+    values: [
+      { title: "Elegancia serena", text: "Sofisticación limpia y contenida que destaca en el festival sin recurrir al exceso visual." },
+      { title: "Materialidad noble", text: "Contraste táctil y duradero entre piedra, madera, acero y acabados cálidos pensados para resistir el entorno." },
+      { title: "Fluidez de experiencia", text: "Recorridos intuitivos y zonas de descanso que transforman el espacio en un refugio cómodo para el usuario." },
+      { title: "Coherencia de marca", text: "Fidelidad absoluta al ADN de Massimo Dutti, adaptado con inteligencia al contexto de playa e Inditex." }
+    ],
+    // Bloque destacado del concepto (imagen + texto)
+    product: {
+      eyebrow: "Concepto",
+      title: "Serenidad Mediterránea en Pleno Festival",
+      text: "El espacio equilibra la solidez arquitectónica con la ligereza propia de la costa: piezas de piedra y madera que anclan la marca, envueltas en luz, textiles y vegetación que respiran con el entorno.",
+      image: "Renders/Renders de Cada mueble/Exhibidor_colgado_150x50.png",   // primera imagen del carrusel
+      // Carrusel del concepto: mismas imágenes y exclusiones que la portada, 1 s más rápido
+      slideshow: { enabled: true, interval: 7000, refresh: 60000, shuffle: false },
+      points: ["Solidez arquitectónica · mármol, granito y acero", "Ligereza costera · madera cálida, textiles y vegetación", "Pausa y distinción frente a la energía del festival"]
+    }
+  },
+
+  xr: {
+    eyebrow: "Visualización XR",
+    title: "Modelos interactivos",
+    intro: "Arrastra con el ratón o el dedo para girar cada modelo en horizontal y vertical. Usa las vistas clave, el zoom o la auto-rotación."
+  },
+
+  // Sección de muebles (posts con ficha técnica). Los datos de cada mueble NO van aquí:
+  // se escriben en Renders/Renders de Cada mueble/muebles.txt
+  furniture: {
+    eyebrow: "Mobiliario",
+    title: "Piezas del showroom",
+    intro: "Cada mueble diseñado para el espacio, con sus renders, medidas, materiales y ficha técnica. Desliza para recorrerlos y abre cada pieza para ver el detalle.",
+    author: "Massimo Dutti",              // nombre en la cabecera de cada post
+    location: "Showroom · Festival Playa"   // subtítulo de cada post
+  },
+
+  gallery: { eyebrow: "La tienda", title: "Renders del showroom" },
+
+  downloads: {
+    eyebrow: "Archivos técnicos",
+    title: "Descargas",
+    intro: "Escenas de KeyShot, modelos de Rhino y acotaciones en PDF de cada modelo."
+  },
+
+  footer: {
+    tagline: "Showroom · Festival Playa 2026",
+    note: "[Marcador] Proyecto académico de modelado digital. Nombre y marca usados con fines de presentación.",
+    credits: "[Marcador] Autor/a · Curso · 2026"
+  }
+};
+
+/* ────────────────────────────────────────────────────────────────────────────
+   B) RENDERS · Galería automática
+   ────────────────────────────────────────────────────────────────────────────
+   El navegador NO puede listar una carpeta por sí solo, así que la página lee
+   el índice "renders.json". Estructura:
+     Renders/Renders Generales/        → galería "Renders del showroom"
+     Renders/Renders de Cada mueble/   → posts de Mobiliario (una carpeta o
+                                         imagen por mueble) + muebles.txt
+     Renders/KeyVisual.png (opcional)  → fondo de la portada
+   Para actualizar:
+     1. Copia/borra imágenes o edita muebles.txt
+     2. Con iniciar_showroom.bat se regenera solo; si no:  python sync_renders.py
+     3. Recarga la página.
+   Respaldo: si renders.json no existe, la galería intenta leer el listado de
+   la carpeta de generales (Live Server / python -m http.server).
+   ──────────────────────────────────────────────────────────────────────────── */
+const RENDERS = {
+  folder: "Renders/",                              // carpeta raíz de renders
+  generalesFolder: "Renders/Renders Generales/",   // respaldo si no hay renders.json
+  index: "renders.json",                           // índice generado por sync_renders.py
+  extensions: ["jpg", "jpeg", "png", "webp", "avif", "gif"],
+  fitMode: "contain"   // imagen en los posts: "contain" (completa) o "cover" (recortada, estilo Instagram)
+};
+
+/* ────────────────────────────────────────────────────────────────────────────
+   C) XR_MODELS · Lista de modelos XR  (escalable a N modelos)
+   ────────────────────────────────────────────────────────────────────────────
+   CÓMO AÑADIR UN MODELO NUEVO
+     1. Copia la carpeta de frames de KeyShot dentro del proyecto (ej. "XR 3").
+     2. Duplica uno de los objetos de abajo, cambia "id" y ajusta los campos.
+     3. Guarda y recarga. Aparecerá una nueva tarjeta y su visor.
+
+   CAMPOS
+     id            Identificador único (sin espacios).
+     name/subtitle/description/specs   Textos del panel lateral.
+     folder        Carpeta de los frames, relativa a index.html (con "/" final).
+     format        "jpg" o "png".
+     framesX       Nº de frames horizontales (giro 360°) por fila.
+     framesY       Nº de frames verticales (filas / alturas de cámara).
+     naming        Nomenclatura de archivos:
+                     pattern    "{index}"      → 1.png, 2.png ... (KeyShot temp)
+                                "{row}_{col}"  → 0_0.jpg, 0_1.jpg ... (export KeyShot XR)
+                                Puedes combinar texto: "frame_{index}".
+                     indexStart Primer número de {index} (normalmente 1 o 0).
+                     pad        Ceros a la izquierda (ej. 3 → 001). 0 = sin relleno.
+                     order      "row-major": avanza columnas dentro de cada fila
+                                (1–18 = fila 0, 19–36 = fila 1...). "col-major": al revés.
+                     rowStart   "bottom": fila 0 = cámara más baja (KeyShot por defecto).
+                                "top":    fila 0 = cámara más alta.
+     loopX         true si el giro horizontal es de 360° (da la vuelta).
+     invertX/Y     Invierte el sentido del arrastre en ese eje.
+     sensitivity   Multiplicador de sensibilidad propio del modelo (1 = normal).
+     inertia       0–0.98. Cuánto "sigue girando" al soltar (0 = nada).
+     autoRotate    true = arranca girando solo. autoRotateSpeed = frames/segundo.
+     startView     Vista inicial { row, col } (fila 0 = abajo si rowStart="bottom").
+     keyViews      Botones de vistas clave [{ label, row, col }].
+     downloads     Archivos técnicos (ver sección D para el formato).
+
+   ORGANIZACIÓN ACTUAL: todos los XR viven en "XR General/". Se muestran como
+   etapas del proceso (01 → 02 → 03), cada una más fluida (más frames).
+   Los frames completos están en "_temp_KeyShotXR_0" de cada XR. Las carpetas
+   "Showroom.N" están incompletas. Si KeyShot termina de exportarlas, puedes usar:
+     folder: "XR General/XR 2/Showroom.1/Showroom.1/", naming: { pattern: "{row}_{col}" }
+   Si un XR aún no tiene frames, su tarjeta aparece como "En proceso".
+   ──────────────────────────────────────────────────────────────────────────── */
+const XR_MODELS = [
+  {
+    id: "xr-01",
+    name: "XR 01 · Primera versión",
+    subtitle: "Proceso · Etapa 1",
+    description: "[Marcador] Primera exportación XR: 18 vistas por giro y 10 alturas de cámara. Muestra el recorrido básico del showroom.",
+    specs: [
+      { label: "Render", value: "KeyShot XR · PNG" },
+      { label: "Frames", value: "18 × 10 (180)" },
+      { label: "Fluidez", value: "20° por paso" }
+    ],
+    folder: "XR General/XR/_temp_KeyShotXR_0/",
+    format: "png",
+    framesX: 18,
+    framesY: 10,
+    naming: { pattern: "{index}", indexStart: 1, pad: 0, order: "row-major", rowStart: "bottom" },
+    loopX: true,
+    invertX: false,
+    invertY: false,
+    sensitivity: 1,
+    inertia: 0.92,
+    autoRotate: false,
+    autoRotateSpeed: 6,
+    startView: { row: 6, col: 9 },
+    keyViews: [
+      { label: "Frontal",  row: 5, col: 9 },
+      { label: "Lateral",  row: 5, col: 5 },
+      { label: "3/4 alta", row: 7, col: 9 },
+      { label: "Superior", row: 9, col: 9 }
+    ],
+    /* D) Descargas de este modelo. Formato de cada entrada:
+         type   "bip" | "ksp" | "3dm" | "pdf" | otro (se muestra como etiqueta)
+         label  Texto visible.
+         file   Ruta relativa a index.html (se usa al abrir la página en local).
+                Déjalo "" si aún no existe → se marca como "Pendiente".
+         url    (opcional) Enlace de Google Drive / OneDrive. Es el que se usa en la
+                versión publicada (Render), porque .bip/.ksp/.3dm no se suben a GitHub.
+         note   (opcional) texto extra.
+       El estado (Disponible + tamaño / No encontrado) se comprueba solo. */
+    downloads: [
+      { type: "bip", label: "Escena KeyShot",          file: "Showroom.bip", url: "" },
+      { type: "ksp", label: "Paquete KeyShot",         file: "Showroom.ksp", url: "" },
+      { type: "3dm", label: "Modelo Rhino",            file: "Massimo_Dutti_Showroom_Festival_Playa_2026.3dm", url: "" },
+      { type: "pdf", label: "Acotaciones técnicas",    file: "Acotaciones.pdf" }
+    ]
+  },
+  {
+    id: "xr-02",
+    name: "XR 02 · Segunda versión",
+    subtitle: "Proceso · Etapa 2",
+    description: "[Marcador] Segunda exportación: se amplía el rango vertical a 18 alturas para un recorrido de cámara más continuo.",
+    specs: [
+      { label: "Render", value: "KeyShot XR · JPG" },
+      { label: "Frames", value: "18 × 18 (324)" },
+      { label: "Fluidez", value: "20° por paso" }
+    ],
+    folder: "XR General/XR 2/_temp_KeyShotXR_0/",
+    format: "jpg",
+    framesX: 18,
+    framesY: 18,
+    naming: { pattern: "{index}", indexStart: 1, pad: 0, order: "row-major", rowStart: "bottom" },
+    loopX: true,
+    invertX: false,
+    invertY: false,
+    sensitivity: 1,
+    inertia: 0.92,
+    autoRotate: false,
+    autoRotateSpeed: 6,
+    startView: { row: 12, col: 9 },
+    keyViews: [
+      { label: "Frontal",  row: 9,  col: 9 },
+      { label: "Lateral",  row: 9,  col: 4 },
+      { label: "3/4 alta", row: 12, col: 9 },
+      { label: "Superior", row: 17, col: 9 }
+    ],
+    downloads: [
+      { type: "bip", label: "Escena KeyShot",          file: "Showroom.bip", url: "" },
+      { type: "ksp", label: "Paquete KeyShot",         file: "Showroom.ksp", url: "" },
+      { type: "3dm", label: "Modelo Rhino (con cotas)", file: "Massimo_Dutti_Showroom_Festival_Playa_Cotas.3dm", url: "" },
+      { type: "pdf", label: "Acotaciones técnicas",    file: "Acotaciones.pdf" }
+    ]
+  },
+  {
+    /* XR 03 · PENDIENTE: ajusta folder, format, framesX y framesY cuando
+       copies la carpeta "XR 3" dentro de "XR General". Los valores de abajo
+       son una suposición (36 vistas por giro = 10° por paso, más fluido). */
+    id: "xr-03",
+    name: "XR 03 · Versión final",
+    subtitle: "Proceso · Etapa 3",
+    description: "[Marcador] Versión final con más vistas por giro para una rotación más suave.",
+    specs: [
+      { label: "Render", value: "KeyShot XR · [pendiente]" },
+      { label: "Frames", value: "[pendiente]" },
+      { label: "Fluidez", value: "[pendiente]" }
+    ],
+    folder: "XR General/XR 3/_temp_KeyShotXR_0/",
+    format: "jpg",
+    framesX: 36,
+    framesY: 18,
+    naming: { pattern: "{index}", indexStart: 1, pad: 0, order: "row-major", rowStart: "bottom" },
+    loopX: true,
+    invertX: false,
+    invertY: false,
+    sensitivity: 1,
+    inertia: 0.92,
+    autoRotate: false,
+    autoRotateSpeed: 10,
+    startView: { row: 12, col: 18 },
+    keyViews: [
+      { label: "Frontal",  row: 9,  col: 18 },
+      { label: "Lateral",  row: 9,  col: 9 },
+      { label: "3/4 alta", row: 12, col: 18 },
+      { label: "Superior", row: 17, col: 18 }
+    ],
+    downloads: [
+      { type: "bip", label: "Escena KeyShot",          file: "Showroom.bip", url: "" },
+      { type: "ksp", label: "Paquete KeyShot",         file: "Showroom.ksp", url: "" },
+      { type: "3dm", label: "Modelo Rhino (con cotas)", file: "Massimo_Dutti_Showroom_Festival_Playa_Cotas.3dm", url: "" },
+      { type: "pdf", label: "Acotaciones técnicas",    file: "Acotaciones.pdf" }
+    ]
+  }
+  // ,{ id: "xr-04", name: "XR 04", folder: "XR General/XR 4/", format: "jpg", framesX: 36, framesY: 5, ... }
+];
+
+/* ────────────────────────────────────────────────────────────────────────────
+   E) PROJECT_DOWNLOADS · Archivos generales (no ligados a un modelo concreto)
+   Mismo formato que "downloads". Déjalo [] para ocultar el bloque.
+   ──────────────────────────────────────────────────────────────────────────── */
+const PROJECT_DOWNLOADS = [
+  { type: "3dm", label: "Vaso (Rhino)", file: "Vaso.3dm", url: "" }
+];
+
+/* Opciones generales del visor */
+const VIEWER_OPTIONS = {
+  pxPerFrameX: 14,       // píxeles de arrastre para avanzar 1 frame horizontal
+  pxPerFrameY: 22,       // píxeles de arrastre para avanzar 1 frame vertical
+  zoomMin: 1,
+  zoomMax: 3,
+  zoomStep: 0.25,
+  autoRotateResume: 0,   // ms sin tocar para reanudar auto-rotación (0 = no reanudar sola)
+  maxParallelLoads: 6    // descargas de frames simultáneas
+};
+
+
+/* ════════════════════════════════════════════════════════════════════════════
+   ██  MOTOR  ██   (lógica; no hace falta editar para cambiar contenido)
+   ════════════════════════════════════════════════════════════════════════════ */
+(() => {
+"use strict";
+
+const $  = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const mod = (n, m) => ((n % m) + m) % m;
+const pad = (n, len) => String(n).padStart(len || 0, "0");
+/* Codifica cada tramo de la ruta (soporta espacios: "XR 2/...") sin tocar URLs externas */
+const encodePath = (p) => /^(https?:)?\/\//i.test(p) ? p : p.split("/").map(encodeURIComponent).join("/");
+const getPath = (obj, path) => path.split(".").reduce((o, k) => (o == null ? o : o[k]), obj);
+const isFile = location.protocol === "file:";
+const formatBytes = (b) => {
+  if (!b && b !== 0) return "";
+  const u = ["B", "KB", "MB", "GB"]; let i = 0;
+  while (b >= 1024 && i < u.length - 1) { b /= 1024; i++; }
+  return `${b.toFixed(b < 10 && i ? 1 : 0)} ${u[i]}`;
+};
+const ICON_DOWNLOAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>';
+
+if (isFile) $("#fileNotice").classList.add("is-visible");
+
+/* ──────────────────────────────── MARCA ──────────────────────────────── */
+function renderBrand() {
+  // Rellena todos los elementos con data-brand="ruta.en.BRAND"
+  $$("[data-brand]").forEach((n) => {
+    const v = getPath(BRAND, n.dataset.brand);
+    if (v != null) n.textContent = v;
+  });
+  // Logo: todos los elementos [data-logo] usan el mismo archivo vía máscara CSS.
+  // Si no hay logo (o no carga), se muestra el nombre en texto.
+  const showTextLogo = () => $$("[data-logo]").forEach((n) => { n.classList.add("logo--text"); n.textContent = BRAND.name; });
+  if (BRAND.logo) {
+    const url = encodePath(BRAND.logo);
+    document.documentElement.style.setProperty("--logo-url", `url("${url}")`);
+    const probe = new Image(); probe.onerror = showTextLogo; probe.src = url;
+    $$("[data-logo]").forEach((n) => n.setAttribute("aria-label", BRAND.logoAlt || BRAND.name));
+  } else showTextLogo();
+
+  // Numeración editorial de las secciones: "01 — La marca", "02 — Visualización XR"...
+  $$(".section-head .eyebrow").forEach((e, i) => {
+    const label = e.textContent;
+    e.textContent = "";
+    e.classList.add("kicker");
+    e.append(el("span", "kicker__num", pad(i + 1, 2)), el("span", "kicker__line"), el("span", null, label));
+  });
+  // Valores
+  const values = $("#values"); values.innerHTML = "";
+  (BRAND.about.values || []).forEach((v, i) => {
+    const card = el("div", "value");
+    card.append(el("span", "value__num", pad(i + 1, 2)), el("h4", null, v.title), el("p", null, v.text));
+    values.append(card);
+  });
+  renderIdentity();
+  // Listas de Propuesta y Enfoque: { label, text, swatches? }
+  [["#proposalList", BRAND.about.proposal], ["#approachList", BRAND.about.approach]].forEach(([sel, block]) => {
+    const dl = $(sel); if (!dl || !block) return;
+    dl.innerHTML = "";
+    (block.items || []).forEach((it) => {
+      const dd = el("dd", null, it.text);
+      if (it.swatches && BRAND.identity) {   // muestra la paleta en miniatura
+        const sw = el("div", "about-swatches");
+        BRAND.identity.palette.forEach((c) => { const s = el("span"); s.style.background = c.hex; s.title = `${c.name} ${c.hex}`; sw.append(s); });
+        dd.append(sw);
+      }
+      dl.append(el("dt", null, it.label), dd);
+    });
+  });
+  // Puntos de producto
+  const pts = $("#productPoints"); pts.innerHTML = "";
+  (BRAND.about.product.points || []).forEach((p) => pts.append(el("li", null, p)));
+  document.title = `${BRAND.name} · Showroom XR`;
+}
+
+/* ─────────────────────────── IDENTIDAD VISUAL ─────────────────────────── */
+/* Texto claro u oscuro según la luminosidad del color de fondo */
+const isDarkColor = (hex) => {
+  const h = hex.replace("#", "");
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.substr(i, 2), 16) / 255).map((c) => c <= .03928 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.35;
+};
+const hexToRgb = (hex) => { const h = hex.replace("#", ""); return [0, 2, 4].map((i) => parseInt(h.substr(i, 2), 16)).join(" · "); };
+
+function renderIdentity() {
+  const id = BRAND.identity; if (!id) return;
+  const pal = $("#palette"); pal.innerHTML = "";
+  (id.palette || []).forEach((c, i) => {
+    const sw = el("button", "swatch"); sw.type = "button";
+    sw.title = `Copiar ${c.hex}`;
+    const chip = el("span", "swatch__chip");               // muestra cuadrada
+    chip.style.background = c.hex;
+    chip.style.color = isDarkColor(c.hex) ? "#FFFFFF" : "var(--brand-carbon)";
+    chip.append(el("span", "swatch__num", pad(i + 1, 2)));
+    const info = el("span", "swatch__info");
+    info.append(
+      el("span", "swatch__name", c.name),
+      el("span", "swatch__hex", `${c.hex.toUpperCase()}  ·  RGB ${hexToRgb(c.hex)}`),
+      el("span", "swatch__role", c.role || ""),
+      el("span", "swatch__copied", "Copiado")
+    );
+    sw.append(chip, info);
+    sw.addEventListener("click", async () => {      // clic = copiar el HEX
+      try { await navigator.clipboard.writeText(c.hex.toUpperCase()); } catch (_) { return; }
+      sw.classList.add("is-copied"); setTimeout(() => sw.classList.remove("is-copied"), 1400);
+    });
+    pal.append(sw);
+  });
+  // Moodboard
+  const mb = $("#moodboard");
+  if (mb) {
+    mb.innerHTML = "";
+    (id.moodboard || []).forEach((t) => {
+      const tile = el("div", "mb-tile" + (t.image ? "" : ` tex--${t.texture}`));
+      Object.assign(tile.style, { left: t.x + "%", top: t.y + "%", width: t.w + "%", height: t.h + "%", zIndex: t.z || 1 });
+      if (t.image) { tile.style.backgroundImage = `url("${encodePath(t.image)}")`; tile.style.backgroundPosition = t.position || "center"; if (t.size) tile.style.backgroundSize = t.size; }
+      if (t.label) tile.append(el("span", "mb-tile__label", t.label));
+      mb.append(tile);
+    });
+  }
+  const mats = $("#materials"); mats.innerHTML = "";
+  (id.materials || []).forEach((m, i) => {
+    const card = el("article", "material");
+    const tex = el("div", "material__tex" + (m.image ? "" : ` tex--${m.texture}`));
+    if (m.image) { tex.style.backgroundImage = `url("${encodePath(m.image)}")`; tex.style.backgroundPosition = m.position || "center"; if (m.size) tex.style.backgroundSize = m.size; }
+    tex.setAttribute("role", "img"); tex.setAttribute("aria-label", `Textura de ${m.name}`);
+    const body = el("div", "material__body");
+    body.append(el("span", "material__num", pad(i + 1, 2)), el("h3", "material__name", m.name), el("p", "material__role", m.role || ""));
+    if (m.note) body.append(el("p", "material__note", m.note));
+    if (m.tone) {   // tono de la paleta asociado al material
+      const tone = el("div", "material__tone");
+      const chip = el("span", "material__chip"); chip.style.background = m.tone.hex;
+      tone.append(chip, el("span", null, `${m.tone.name} · ${m.tone.hex.toUpperCase()}`));
+      body.append(tone);
+    }
+    card.append(tex, body);
+    mats.append(card);
+  });
+}
+
+/* ─────────────────────── CARRUSELES DE IMÁGENES ───────────────────────
+   makeSlideshow() crea un carrusel con fundido cruzado entre dos capas.
+   Recorre todas las imágenes registradas en renders.json (key visual, renders
+   generales y renders de muebles). Excluye fichas técnicas y frames XR.
+   Se usa en la portada (BRAND.hero.slideshow) y en el bloque Concepto
+   (BRAND.about.product.slideshow). */
+function makeSlideshow(o) {
+  const cfg = Object.assign({ enabled: true, interval: 8000, refresh: 60000, shuffle: false, startOffset: 0 }, o.config);
+  const layers = o.layers;
+  let slides = [], idx = -1, front = 0, timer = null, started = false;
+
+  /* Lista de imágenes a partir del resultado de loadRenders() */
+  function collect(res) {
+    const out = [], seen = new Set();
+    const add = (src, label) => { if (src && !seen.has(src)) { seen.add(src); out.push({ src, label: label || "" }); } };
+    const first = o.first;
+    if (first) add(first.includes("/") ? first : RENDERS.folder + first, "");
+    if (res.keyVisual) add(res.keyVisual.src, "Key visual");
+    (res.items || []).forEach((it) => add(it.src, it.title));
+    (res.muebles || []).forEach((m) => (m.imagenes || []).filter((im) => !im.ficha).forEach((im) => add(im.src, m.nombre)));
+    if (cfg.shuffle) for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
+    // Etiqueta de la primera imagen si coincide con un mueble
+    out.forEach((s) => { if (!s.label) { const m = (res.muebles || []).find((x) => (x.imagenes || []).some((im) => im.src === s.src)); s.label = m ? m.nombre : ""; } });
+    return out;
+  }
+
+  function show(i) {
+    if (!slides.length) return;
+    idx = mod(i, slides.length);
+    const s = slides[idx];
+    const img = new Image();
+    img.onload = () => {
+      const back = layers[1 - front];
+      back.style.backgroundImage = `url("${img.src}")`;
+      back.classList.remove("is-active"); void back.offsetWidth;   // reinicia la animación
+      back.classList.add("is-active");
+      layers[front].classList.remove("is-active");
+      front = 1 - front;
+      // Indicador (número, nombre y barra de progreso)
+      if (o.num) o.num.textContent = `${pad(idx + 1, 2)} / ${pad(slides.length, 2)}`;
+      if (o.label) o.label.textContent = s.label ? `  ·  ${s.label}` : "";
+      if (o.bar) {
+        o.bar.style.setProperty("--slide-ms", cfg.interval + "ms");
+        o.bar.classList.remove("is-running"); void o.bar.offsetWidth;
+        if (slides.length > 1) o.bar.classList.add("is-running");
+      }
+      if (o.indicator) o.indicator.classList.toggle("is-visible", slides.length > 1);
+      // Precarga la siguiente para que el cambio sea instantáneo
+      if (slides.length > 1) { const n = new Image(); n.src = encodePath(slides[mod(idx + 1, slides.length)].src); }
+    };
+    img.onerror = () => { slides.splice(idx, 1); if (slides.length) show(idx); };  // imagen borrada: la salta
+    img.src = encodePath(s.src);
+  }
+
+  function schedule() {
+    clearInterval(timer);
+    if (slides.length > 1) timer = setInterval(() => { if (!document.hidden) show(idx + 1); }, cfg.interval);
+  }
+
+  /* Actualiza la lista sin reiniciar el carrusel (conserva la imagen actual) */
+  function update(res) {
+    if (!cfg.enabled) return;
+    if (o.skip && o.skip(res)) return;   // p. ej. la portada usa video en lugar de imágenes
+    const next = collect(res);
+    const current = slides[idx] && slides[idx].src;
+    const changed = next.map((s) => s.src).join("|") !== slides.map((s) => s.src).join("|");
+    if (!changed && started) return;
+    slides = next;
+    if (!started) { started = true; show(cfg.startOffset); }
+    else { const k = slides.findIndex((s) => s.src === current); idx = k >= 0 ? k : -1; if (k < 0) show(0); }
+    schedule();
+  }
+
+  // Relee renders.json cada cierto tiempo para incorporar imágenes nuevas
+  if (cfg.enabled && cfg.refresh > 0 && !isFile) {
+    setInterval(async () => { if (document.hidden) return; const res = await loadRenders(); update(res); }, cfg.refresh);
+  }
+  return { update };
+}
+
+/* Carrusel de la portada (8 s por imagen) */
+const HeroShow = makeSlideshow({
+  config: BRAND.hero.slideshow,
+  first: BRAND.hero.background,
+  layers: [$("#heroBgA"), $("#heroBgB")],
+  indicator: $("#heroSlide"), num: $("#heroSlideNum"), label: $("#heroSlideLabel"), bar: $("#heroSlideBar"),
+  skip: (res) => HeroVideo.update(res)   // si hay videos en Videos/, se usan y el carrusel no se muestra
+});
+
+/* ───────────────────────── VIDEO DE PORTADA ─────────────────────────
+   Reproduce los videos de Videos/ uno tras otro (en bucle) con fundido.
+   Volumen = volumen máximo × (fracción visible de la portada)^curva:
+   al bajar, el sonido se atenúa; con la portada fuera de pantalla queda en
+   silencio y en pausa, y se reanuda al volver. */
+const HeroVideo = (() => {
+  const cfg = Object.assign({ enabled: true, volume: 0.8, fadeCurve: 1.6, unmuteOnFirstInteraction: true }, BRAND.hero.video);
+  const vids = [$("#heroVideoA"), $("#heroVideoB")];
+  const hero = $("#inicio"), btn = $("#heroSound"), btnLabel = $("#heroSoundLabel");
+  let list = [], idx = 0, front = 0, active = false, soundOn = false, vol = 0, switching = false;
+
+  const current = () => vids[front];
+  const visibleRatio = () => clamp(1 - window.scrollY / Math.max(1, hero.offsetHeight * 0.9), 0, 1);
+
+  function load(v, item) { if (v.dataset.src !== item.src) { v.dataset.src = item.src; v.src = encodePath(item.src); v.load(); } }
+
+  function playIndex(i) {
+    idx = mod(i, list.length);
+    switching = true;
+    const v = vids[1 - front], prev = vids[front];
+    load(v, list[idx]);
+    v.currentTime = 0;
+    v.loop = list.length === 1;          // con un solo video, bucle simple
+    v.muted = !soundOn; v.volume = vol;
+    let done = false;
+    const start = () => {
+      if (done) return; done = true;
+      v.classList.add("is-active");
+      prev.classList.remove("is-active");
+      setTimeout(() => { if (!prev.classList.contains("is-active")) prev.pause(); }, 1300);
+      front = 1 - front;
+      switching = false;
+      // Precarga del siguiente video en la capa libre
+      if (list.length > 1) setTimeout(() => load(vids[1 - front], list[mod(idx + 1, list.length)]), 1500);
+    };
+    // play() fuerza la carga; el fundido ocurre cuando el video realmente empieza
+    v.play().then(start).catch(() => {
+      v.addEventListener("canplay", () => v.play().then(start).catch(start), { once: true });
+      setTimeout(start, 4000);   // respaldo: nunca se queda atascado
+    });
+  }
+
+  vids.forEach((v) => {
+    v.addEventListener("ended", () => { if (v === current() && list.length > 1) playIndex(idx + 1); });
+    v.addEventListener("error", () => { if (v === current()) fallback(); });
+  });
+
+  function fallback() {  // sin videos válidos: vuelve al carrusel de imágenes
+    active = false; vids.forEach((v) => { v.classList.remove("is-active"); v.pause(); }); btn.hidden = true;
+    clearInterval(ticker); ticker = null;
+    $("#heroSlide").style.display = "";
+    cfg.enabled = false;   // evita reintentar videos rotos en cada refresco
+    if (window.__lastRenders) HeroShow.update(window.__lastRenders);
+  }
+
+  function setSound(on) {
+    soundOn = on;
+    btn.setAttribute("aria-pressed", String(on));
+    btnLabel.textContent = on ? "Silenciar" : "Activar sonido";
+    if (on) vids.forEach((v) => { v.muted = false; });
+  }
+
+  // Bucle de volumen: suaviza el cambio y pausa/reanuda según la visibilidad
+  function tick() {
+    if (active) {
+      const r = visibleRatio();
+      const target = soundOn ? cfg.volume * Math.pow(r, cfg.fadeCurve) : 0;
+      vol += (target - vol) * 0.12;
+      if (Math.abs(target - vol) < 0.002) vol = target;
+      const v = current();
+      v.volume = clamp(vol, 0, 1);
+      v.muted = !soundOn || vol < 0.003;
+      if (r <= 0 && !v.paused) v.pause();                                  // portada oculta: silencio y pausa
+      else if (r > 0 && v.paused && !v.ended && !switching && !document.hidden) v.play().catch(() => {});
+    }
+  }
+  let ticker = null;   // temporizador ligero (~30 por segundo), independiente de requestAnimationFrame
+
+  btn.addEventListener("click", (e) => { e.stopPropagation(); setSound(!soundOn); userInteracted = true; });
+  let userInteracted = false;
+  if (cfg.unmuteOnFirstInteraction) {
+    const first = (e) => {
+      if (userInteracted || !active) return;
+      userInteracted = true;
+      if (!e.target.closest("#heroSound")) setSound(true);
+      ["pointerdown", "keydown"].forEach((t) => window.removeEventListener(t, first, true));
+    };
+    ["pointerdown", "keydown"].forEach((t) => window.addEventListener(t, first, true));
+  }
+  document.addEventListener("visibilitychange", () => { if (document.hidden && active) current().pause(); });
+
+  /* Recibe el resultado de loadRenders(); devuelve true si hay videos y se usan */
+  function update(res) {
+    if (!cfg.enabled || !res.videos || !res.videos.length) { if (active) fallback(); return false; }
+    const srcs = res.videos.map((v) => v.src).join("|");
+    if (active && srcs === list.map((v) => v.src).join("|")) return true;
+    list = res.videos.slice();
+    if (!active) {
+      active = true;
+      btn.hidden = false;
+      $("#heroSlide").style.display = "none";                 // el indicador de imágenes no aplica al video
+      [$("#heroBgA"), $("#heroBgB")].forEach((l) => l.classList.remove("is-active"));
+      playIndex(0);
+      if (!ticker) ticker = setInterval(tick, 33);
+    }
+    return true;
+  }
+  return { update, isActive: () => active };
+})();
+
+/* Carrusel del bloque Concepto (7 s por imagen, mismas exclusiones) */
+const ConceptShow = makeSlideshow({
+  config: BRAND.about.product.slideshow,
+  first: BRAND.about.product.image,
+  layers: [$("#conceptBgA"), $("#conceptBgB")],
+  indicator: $("#conceptSlide"), num: $("#conceptSlideNum"), label: $("#conceptSlideLabel"), bar: $("#conceptSlideBar")
+});
+
+/* ──────────────────────────── FRAMES XR ──────────────────────────── */
+/* Devuelve la URL del frame (row, col) según la nomenclatura del modelo.
+   row/col son "lógicos": row 0 = cámara más baja, col 0 = primer giro. */
+function frameUrl(m, row, col) {
+  const n = Object.assign({ pattern: "{index}", indexStart: 1, pad: 0, order: "row-major", rowStart: "bottom" }, m.naming);
+  const fileRow = n.rowStart === "top" ? (m.framesY - 1 - row) : row;
+  const index = n.order === "col-major" ? col * m.framesY + fileRow : fileRow * m.framesX + col;
+  let name = n.pattern
+    .replace("{index}", pad(index + n.indexStart, n.pad))
+    .replace("{row}", pad(fileRow, n.pad))
+    .replace("{col}", pad(col, n.pad))
+    .replace("{ext}", m.format);
+  if (!n.pattern.includes("{ext}")) name += "." + m.format;
+  const folder = m.folder.endsWith("/") ? m.folder : m.folder + "/";
+  return encodePath(folder + name);
+}
+
+/* ──────────────────────────── VISOR XR ────────────────────────────
+   Una instancia por modelo. Cada una guarda su propio estado (posición,
+   zoom, frames cargados) aunque se cambie de pestaña. */
+class XRViewer {
+  constructor(model, stage, ui) {
+    this.m = model;
+    this.stage = stage;
+    this.ui = ui;
+    this.canvas = el("canvas");
+    this.ctx = this.canvas.getContext("2d");
+    this.frames = new Array(model.framesX * model.framesY).fill(null); // Image cargadas
+    this.failed = 0;
+    this.loaded = 0;
+    this.started = false;
+    this.active = false;
+    // Estado de cámara (valores continuos en "frames")
+    this.x = model.startView.col; this.y = model.startView.row;
+    this.vx = 0; this.vy = 0;
+    this.zoom = 1; this.panX = 0; this.panY = 0;
+    this.auto = !!model.autoRotate;
+    this.tween = null;
+    this.pointers = new Map();
+    this.lastInteraction = 0;
+    this.needsDraw = true;
+    this._loop = this._loop.bind(this);
+    this._bindInput();
+  }
+
+  idx(r, c) { return r * this.m.framesX + c; }
+
+  /* Orden de carga: vista inicial → su fila → filas cercanas → resto.
+     Así el visor es usable en cuanto aparece el primer frame. */
+  load() {
+    if (this.started) return;
+    this.started = true;
+    const { framesX: X, framesY: Y } = this.m;
+    const r0 = clamp(Math.round(this.y), 0, Y - 1), c0 = mod(Math.round(this.x), X);
+    const queue = [];
+    const rows = [...Array(Y).keys()].sort((a, b) => Math.abs(a - r0) - Math.abs(b - r0));
+    rows.forEach((r) => {
+      const cols = [...Array(X).keys()].sort((a, b) => {
+        const da = Math.min(mod(a - c0, X), mod(c0 - a, X)), db = Math.min(mod(b - c0, X), mod(c0 - b, X));
+        return da - db;
+      });
+      cols.forEach((c) => queue.push([r, c]));
+    });
+    // Vistas clave primero (después de la inicial) para que respondan rápido
+    (this.m.keyViews || []).slice().reverse().forEach((k) => queue.splice(1, 0, [k.row, k.col]));
+    const seen = new Set(); this.queue = queue.filter(([r, c]) => { const k = r + "_" + c; if (seen.has(k)) return false; seen.add(k); return true; });
+    this.total = this.queue.length;
+    for (let i = 0; i < VIEWER_OPTIONS.maxParallelLoads; i++) this._next();
+  }
+
+  _next() {
+    const item = this.queue.shift();
+    if (!item) return;
+    const [r, c] = item;
+    const img = new Image();
+    img.decoding = "async";
+    img.onload = () => { this.frames[this.idx(r, c)] = img; this.loaded++; this._progress(); this.needsDraw = true; this._next(); };
+    img.onerror = () => { this.failed++; this._progress(); this._next(); };
+    img.src = frameUrl(this.m, r, c);
+  }
+
+  _progress() {
+    const done = this.loaded + this.failed;
+    if (!this.active) return;
+    const pct = Math.round((done / this.total) * 100);
+    // El loader grande se oculta en cuanto existe el primer frame
+    if (this.loaded > 0) this.ui.loader.classList.add("is-hidden");
+    this.ui.loaderFill.style.width = pct + "%";
+    this.ui.loaderLabel.textContent = `Cargando ${pct}%`;
+    this.ui.progress.style.width = pct + "%";
+    this.ui.progress.style.opacity = done >= this.total ? "0" : "1";
+    if (done >= this.total && this.loaded === 0) {
+      this.ui.error.innerHTML = "";
+      const box = el("div");
+      box.append(el("p", "eyebrow", "En proceso"), el("p", null, `Los frames de "${this.m.name}" aún no están disponibles.`));
+      const hint = el("p", null, `Carpeta esperada: ${this.m.folder} — si ya existe, revisa "format", "framesX/Y" y "naming" en XR_MODELS.`);
+      hint.style.cssText = "font-size:.78rem;margin-top:8px;opacity:.75";
+      box.append(hint);
+      this.ui.error.append(box);
+      this.ui.error.classList.add("is-visible");
+    }
+  }
+
+  /* Activar / desactivar al cambiar de pestaña */
+  activate() {
+    this.active = true;
+    this.stage.prepend(this.canvas);
+    this.ui.error.classList.remove("is-visible");
+    this.ui.loader.classList.toggle("is-hidden", this.loaded > 0);
+    this.load();
+    this._progress();
+    this.resize();
+    this.needsDraw = true;
+    this.lastTime = performance.now();
+    requestAnimationFrame(this._loop);
+  }
+  deactivate() { this.active = false; this.canvas.remove(); this.pointers.clear(); }
+
+  resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = this.stage.clientWidth, h = this.stage.clientHeight;
+    this.canvas.width = Math.round(w * dpr); this.canvas.height = Math.round(h * dpr);
+    this.needsDraw = true;
+  }
+
+  /* Busca el frame más cercano ya cargado (evita parpadeos durante la carga) */
+  _frameAt(r, c) {
+    const X = this.m.framesX;
+    let img = this.frames[this.idx(r, c)];
+    if (img) return img;
+    for (let d = 1; d < X; d++) {
+      img = this.frames[this.idx(r, mod(c + d, X))] || this.frames[this.idx(r, mod(c - d, X))];
+      if (img) return img;
+    }
+    for (let dr = 1; dr < this.m.framesY; dr++) {
+      for (const rr of [r - dr, r + dr]) {
+        if (rr < 0 || rr >= this.m.framesY) continue;
+        img = this.frames[this.idx(rr, c)];
+        if (img) return img;
+      }
+    }
+    return null;
+  }
+
+  draw() {
+    const { framesX: X, framesY: Y } = this.m;
+    const r = clamp(Math.round(this.y), 0, Y - 1);
+    const c = this.m.loopX === false ? clamp(Math.round(this.x), 0, X - 1) : mod(Math.round(this.x), X);
+    const img = this._frameAt(r, c);
+    const { width: W, height: H } = this.canvas;
+    const ctx = this.ctx;
+    ctx.clearRect(0, 0, W, H);
+    if (img) {
+      // Encaja la imagen (contain) y aplica zoom + desplazamiento
+      const s = Math.min(W / img.naturalWidth, H / img.naturalHeight) * this.zoom;
+      const dw = img.naturalWidth * s, dh = img.naturalHeight * s;
+      const maxPX = Math.max(0, (dw - W) / 2), maxPY = Math.max(0, (dh - H) / 2);
+      this.panX = clamp(this.panX, -maxPX, maxPX); this.panY = clamp(this.panY, -maxPY, maxPY);
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(img, (W - dw) / 2 + this.panX, (H - dh) / 2 + this.panY, dw, dh);
+    }
+    this.ui.hud.textContent = `H ${pad(c + 1, 2)}/${X} · V ${pad(r + 1, 2)}/${Y}${this.zoom > 1.001 ? ` · ${this.zoom.toFixed(1)}×` : ""}`;
+  }
+
+  /* Bucle de animación: inercia, auto-rotación y transiciones a vistas clave */
+  _loop(now) {
+    if (!this.active) return;
+    const dt = Math.min(0.05, (now - (this.lastTime || now)) / 1000);
+    this.lastTime = now;
+    const dragging = this.pointers.size > 0;
+    const prevX = this.x, prevY = this.y;
+
+    if (this.tween) {
+      const t = Math.min(1, (now - this.tween.t0) / this.tween.dur);
+      const e = 1 - Math.pow(1 - t, 3); // ease-out cúbico
+      this.x = this.tween.x0 + (this.tween.x1 - this.tween.x0) * e;
+      this.y = this.tween.y0 + (this.tween.y1 - this.tween.y0) * e;
+      if (t >= 1) this.tween = null;
+    } else if (!dragging) {
+      const inertia = clamp(this.m.inertia ?? 0.92, 0, 0.98);
+      if (Math.abs(this.vx) > 0.002 || Math.abs(this.vy) > 0.002) {
+        this.x += this.vx; this.y += this.vy;
+        this.vx *= inertia; this.vy *= inertia * 0.85; // el eje vertical frena antes
+      } else { this.vx = this.vy = 0; }
+      const resume = VIEWER_OPTIONS.autoRotateResume;
+      if (this.auto && (!resume || now - this.lastInteraction > resume || this.lastInteraction === 0) ) {
+        if (this.vx === 0) this.x += (this.m.autoRotateSpeed || 6) * dt * (this.m.invertX ? 1 : -1);
+      }
+    }
+    this.y = clamp(this.y, 0, this.m.framesY - 1);
+    if (this.m.loopX === false) this.x = clamp(this.x, 0, this.m.framesX - 1);
+
+    if (this.needsDraw || Math.round(prevX) !== Math.round(this.x) || Math.round(prevY) !== Math.round(this.y) || this.tween) {
+      this.needsDraw = false;
+      this.draw();
+    }
+    requestAnimationFrame(this._loop);
+  }
+
+  /* Ir a una vista clave con transición suave (por el camino más corto) */
+  goTo(row, col, dur = 600) {
+    const X = this.m.framesX;
+    let x1 = col;
+    if (this.m.loopX !== false) {
+      const cur = mod(this.x, X);
+      let diff = mod(col - cur, X); if (diff > X / 2) diff -= X;
+      x1 = this.x + diff;
+    }
+    this.vx = this.vy = 0;
+    this.tween = { x0: this.x, y0: this.y, x1, y1: clamp(row, 0, this.m.framesY - 1), t0: performance.now(), dur };
+  }
+
+  reset() {
+    this.zoom = 1; this.panX = this.panY = 0;
+    this.goTo(this.m.startView.row, this.m.startView.col);
+    this.needsDraw = true;
+  }
+
+  setZoom(z, cx, cy) {
+    const old = this.zoom;
+    this.zoom = clamp(z, VIEWER_OPTIONS.zoomMin, VIEWER_OPTIONS.zoomMax);
+    // Mantiene el punto bajo el cursor/dedos al hacer zoom
+    if (cx != null) {
+      const W = this.canvas.width, H = this.canvas.height, k = this.zoom / old;
+      const ox = cx - W / 2 - this.panX, oy = cy - H / 2 - this.panY;
+      this.panX -= ox * (k - 1); this.panY -= oy * (k - 1);
+    }
+    if (this.zoom === 1) this.panX = this.panY = 0;
+    this.needsDraw = true;
+  }
+
+  /* Ratón + touch con Pointer Events.
+     1 dedo / botón izquierdo  → girar (X e Y)
+     2 dedos                  → pellizcar = zoom, mover = desplazar
+     Botón derecho o Shift    → desplazar la imagen con zoom
+     Ctrl/⌘ + rueda           → zoom (la rueda sola hace scroll de la página) */
+  _bindInput() {
+    const cv = this.canvas;
+    const dpr = () => this.canvas.width / Math.max(1, this.stage.clientWidth);
+    cv.addEventListener("contextmenu", (e) => e.preventDefault());
+
+    cv.addEventListener("pointerdown", (e) => {
+      cv.setPointerCapture(e.pointerId);
+      this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, t: performance.now() });
+      this.mode = (e.button === 2 || e.shiftKey) ? "pan" : "rotate";
+      this.tween = null; this.vx = this.vy = 0;
+      this.lastInteraction = performance.now();
+      if (VIEWER_OPTIONS.autoRotateResume === 0 && this.auto) this.setAuto(false);
+      this.stage.classList.add("is-dragging");
+      this.ui.hint.classList.add("is-hidden");
+      if (this.pointers.size === 2) this._pinchStart();
+    });
+
+    cv.addEventListener("pointermove", (e) => {
+      const p = this.pointers.get(e.pointerId);
+      if (!p) return;
+      const now = performance.now();
+      const dx = e.clientX - p.x, dy = e.clientY - p.y;
+      const dtm = Math.max(1, now - p.t);
+      p.x = e.clientX; p.y = e.clientY; p.t = now;
+
+      if (this.pointers.size >= 2) { this._pinchMove(); return; }
+
+      if (this.mode === "pan") {
+        this.panX += dx * dpr(); this.panY += dy * dpr(); this.needsDraw = true; return;
+      }
+      const sens = (this.m.sensitivity || 1) * this.ui.sensitivity();
+      const fx = (dx / VIEWER_OPTIONS.pxPerFrameX) * sens * (this.m.invertX ? 1 : -1);
+      const fy = (dy / VIEWER_OPTIONS.pxPerFrameY) * sens * (this.m.invertY ? -1 : 1);
+      this.x += fx; this.y = clamp(this.y + fy, 0, this.m.framesY - 1);
+      // Velocidad para la inercia (normalizada a ~16 ms por frame de animación),
+      // suavizada y limitada para evitar "latigazos" con movimientos bruscos
+      const k = 16 / dtm;
+      this.vx = clamp(this.vx * 0.5 + fx * k * 0.5, -0.7, 0.7);
+      this.vy = clamp(this.vy * 0.5 + fy * k * 0.5, -0.2, 0.2);
+      this.lastInteraction = now;
+    });
+
+    const end = (e) => {
+      if (!this.pointers.has(e.pointerId)) return;
+      const p = this.pointers.get(e.pointerId);
+      this.pointers.delete(e.pointerId);
+      if (performance.now() - p.t > 80) { this.vx = this.vy = 0; } // se soltó quieto: sin inercia
+      if (this.pointers.size < 2) this.pinch = null;
+      if (this.pointers.size === 0) this.stage.classList.remove("is-dragging");
+      this.lastInteraction = performance.now();
+    };
+    cv.addEventListener("pointerup", end);
+    cv.addEventListener("pointercancel", end);
+
+    cv.addEventListener("wheel", (e) => {
+      if (!(e.ctrlKey || e.metaKey || document.fullscreenElement)) return;
+      e.preventDefault();
+      const rect = cv.getBoundingClientRect();
+      const f = e.deltaY < 0 ? 1.1 : 1 / 1.1;
+      this.setZoom(this.zoom * f, (e.clientX - rect.left) * dpr(), (e.clientY - rect.top) * dpr());
+    }, { passive: false });
+
+    cv.addEventListener("dblclick", (e) => {
+      const rect = cv.getBoundingClientRect();
+      this.setZoom(this.zoom > 1.01 ? 1 : 2, (e.clientX - rect.left) * dpr(), (e.clientY - rect.top) * dpr());
+    });
+  }
+
+  _pinchInfo() {
+    const [a, b] = [...this.pointers.values()];
+    const rect = this.canvas.getBoundingClientRect(), k = this.canvas.width / Math.max(1, rect.width);
+    return { dist: Math.hypot(a.x - b.x, a.y - b.y), cx: ((a.x + b.x) / 2 - rect.left) * k, cy: ((a.y + b.y) / 2 - rect.top) * k };
+  }
+  _pinchStart() { this.pinch = Object.assign(this._pinchInfo(), { zoom: this.zoom }); this.vx = this.vy = 0; }
+  _pinchMove() {
+    if (!this.pinch) return this._pinchStart();
+    const now = this._pinchInfo();
+    this.setZoom(this.pinch.zoom * (now.dist / Math.max(1, this.pinch.dist)), now.cx, now.cy);
+    this.panX += now.cx - this.pinch.cx; this.panY += now.cy - this.pinch.cy;
+    this.pinch.cx = now.cx; this.pinch.cy = now.cy;
+    this.vx = this.vy = 0;
+  }
+
+  setAuto(on) { this.auto = on; this.ui.onAutoChange(on); }
+}
+
+/* ────────────────────────── UI DE MODELOS XR ────────────────────────── */
+const stage = $("#xrStage");
+const sensInput = $("#xrSensitivity");
+const ui = {
+  loader: $("#xrLoader"), loaderFill: $("#xrLoaderFill"), loaderLabel: $("#xrLoaderLabel"),
+  progress: $("#xrProgress"), hint: $("#xrHint"), hud: $("#xrHud"), error: $("#xrError"),
+  sensitivity: () => parseFloat(sensInput.value) || 1,
+  onAutoChange: (on) => $("#xrAuto").classList.toggle("is-active", on)
+};
+const viewers = new Map();  // id → XRViewer (se crean al abrir cada modelo)
+let current = null;
+
+/* Recuerda la sensibilidad elegida por el visitante (opcional) */
+try { const s = localStorage.getItem("xr-sensitivity"); if (s) sensInput.value = s; } catch (_) {}
+sensInput.addEventListener("input", () => { try { localStorage.setItem("xr-sensitivity", sensInput.value); } catch (_) {} });
+
+function buildModelTabs() {
+  const wrap = $("#modelTabs"); wrap.innerHTML = "";
+  XR_MODELS.forEach((m, i) => {
+    const b = el("button", "model-tab");
+    b.type = "button"; b.setAttribute("role", "tab"); b.dataset.id = m.id;
+    b.setAttribute("aria-selected", "false");
+    const thumb = el("div", "model-tab__thumb");
+    const thumbUrl = m.thumbnail ? encodePath(m.thumbnail) : frameUrl(m, m.startView.row, m.startView.col);
+    const probe = new Image();
+    probe.onload = () => { thumb.style.backgroundImage = `url("${thumbUrl}")`; };
+    probe.onerror = () => { thumb.classList.add("is-pending"); thumb.textContent = "En proceso"; }; // carpeta aún sin frames
+    probe.src = thumbUrl;
+    const body = el("div", "model-tab__body");
+    body.append(el("span", "model-tab__index", `${pad(i + 1, 2)} · ${m.subtitle || ""}`), el("span", "model-tab__name", m.name));
+    b.append(thumb, body);
+    b.addEventListener("click", () => openModel(m.id, true));
+    wrap.append(b);
+  });
+}
+
+function openModel(id, scroll) {
+  const m = XR_MODELS.find((x) => x.id === id);
+  if (!m) return;
+  if (current) current.deactivate();
+  if (!viewers.has(id)) viewers.set(id, new XRViewer(m, stage, ui));
+  current = viewers.get(id);
+
+  $$(".model-tab").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.id === id)));
+  const i = XR_MODELS.indexOf(m);
+  $("#xrIndex").textContent = `${pad(i + 1, 2)} / ${pad(XR_MODELS.length, 2)} · ${m.subtitle || ""}`;
+  $("#xrName").textContent = m.name;
+  $("#xrDesc").textContent = m.description || "";
+  const specs = $("#xrSpecs"); specs.innerHTML = "";
+  (m.specs || []).forEach((s) => specs.append(el("dt", null, s.label), el("dd", null, s.value)));
+
+  // Botones de vistas clave
+  const kv = $("#xrKeyViews"); kv.innerHTML = "";
+  (m.keyViews || []).forEach((k) => {
+    const b = el("button", "xr-btn", k.label); b.type = "button";
+    b.addEventListener("click", () => current.goTo(k.row, k.col));
+    kv.append(b);
+  });
+
+  renderDownloadList($("#xrDownloads"), m.downloads || []);
+  ui.onAutoChange(current.auto);
+  ui.hint.classList.remove("is-hidden");
+  current.activate();
+  if (scroll && location.hash !== "#" + id) history.replaceState(null, "", "#" + id); // enlace directo: index.html#modelo-02
+  if (scroll && stage.getBoundingClientRect().top < 0) stage.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+$("#xrZoomIn").addEventListener("click", () => current && current.setZoom(current.zoom + VIEWER_OPTIONS.zoomStep));
+$("#xrZoomOut").addEventListener("click", () => current && current.setZoom(current.zoom - VIEWER_OPTIONS.zoomStep));
+$("#xrReset").addEventListener("click", () => current && current.reset());
+$("#xrAuto").addEventListener("click", () => current && current.setAuto(!current.auto));
+$("#xrFull").addEventListener("click", () => {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else if (stage.requestFullscreen) stage.requestFullscreen();
+});
+document.addEventListener("fullscreenchange", () => current && setTimeout(() => current.resize(), 50));
+new ResizeObserver(() => current && current.resize()).observe(stage);
+
+/* Teclado con el visor enfocado: flechas giran, +/- zoom, 0 reinicia, A auto, F pantalla completa */
+stage.addEventListener("keydown", (e) => {
+  if (!current) return;
+  const k = e.key, inv = current.m.invertX ? -1 : 1;
+  const handled = {
+    ArrowLeft:  () => { current.x += inv; current.needsDraw = true; },
+    ArrowRight: () => { current.x -= inv; current.needsDraw = true; },
+    ArrowUp:    () => { current.y = clamp(current.y + 1, 0, current.m.framesY - 1); current.needsDraw = true; },
+    ArrowDown:  () => { current.y = clamp(current.y - 1, 0, current.m.framesY - 1); current.needsDraw = true; },
+    "+": () => current.setZoom(current.zoom + VIEWER_OPTIONS.zoomStep),
+    "=": () => current.setZoom(current.zoom + VIEWER_OPTIONS.zoomStep),
+    "-": () => current.setZoom(current.zoom - VIEWER_OPTIONS.zoomStep),
+    "0": () => current.reset(),
+    a: () => current.setAuto(!current.auto),
+    f: () => $("#xrFull").click()
+  }[k.length === 1 ? k.toLowerCase() : k];
+  if (handled) { e.preventDefault(); handled(); ui.hint.classList.add("is-hidden"); }
+});
+
+/* ───────────────────────────── DESCARGAS ───────────────────────────── */
+const statusCache = new Map(); // ruta → Promise<{status, size}>
+
+/* Comprueba si el archivo existe con una petición HEAD (no descarga el archivo) */
+function checkFile(file) {
+  if (!file) return Promise.resolve({ status: "pending" });
+  if (isFile) return Promise.resolve({ status: "unknown" });
+  if (/^(https?:)?\/\//i.test(file) && !file.startsWith(location.origin)) return Promise.resolve({ status: "external" });
+  if (!statusCache.has(file)) {
+    statusCache.set(file, fetch(encodePath(file), { method: "HEAD", cache: "no-store" })
+      .then((r) => r.ok ? { status: "ok", size: +r.headers.get("content-length") || null } : { status: "missing" })
+      .catch(() => ({ status: "unknown" })));
+  }
+  return statusCache.get(file);
+}
+
+/* Origen de cada descarga:
+   · En local (localhost / archivo) se usa "file" (el archivo de la carpeta).
+   · Publicado (Render, Netlify…) se usa "url" (Google Drive, OneDrive…). Los archivos
+     pesados (.bip .ksp .3dm) no se suben a GitHub, así que sin "url" quedan como pendientes. */
+const IS_LOCAL = isFile || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+const HEAVY_EXT = ["bip", "ksp", "3dm"];
+function downloadSource(d) {
+  const ext = (d.file || "").split(".").pop().toLowerCase();
+  if (IS_LOCAL) return d.file || d.url || "";
+  if (d.url) return d.url;
+  return HEAVY_EXT.includes(ext) ? "" : (d.file || "");
+}
+
+function renderDownloadList(list, items) {
+  list.innerHTML = "";
+  if (!items.length) { list.append(el("li", "dl-item", "Sin archivos asociados todavía.")); return; }
+  items.forEach((dl) => {
+    const d = Object.assign({}, dl, { file: downloadSource(dl) });
+    const li = el("li", "dl-item"); li.dataset.status = "checking";
+    const ext = el("span", "dl-ext", d.type || ((dl.file || "").split(".").pop() || "?"));
+    const info = el("div", "dl-info");
+    const meta = el("span", "dl-meta");
+    const metaText = el("span", null, "Comprobando…");
+    meta.append(el("span", "dl-dot"), metaText);
+    info.append(el("span", "dl-label", d.label), meta);
+    const a = el("a", "dl-action"); a.innerHTML = ICON_DOWNLOAD;
+    a.setAttribute("aria-label", `Descargar ${d.label}`);
+    if (d.file && /^(https?:)?\/\//i.test(d.file)) { a.href = d.file; a.target = "_blank"; a.rel = "noopener"; }  // enlace externo
+    else if (d.file) { a.href = encodePath(d.file); a.setAttribute("download", ""); }
+    else a.setAttribute("aria-disabled", "true");
+    li.append(ext, info, a);
+    list.append(li);
+
+    checkFile(d.file).then(({ status, size }) => {
+      const name = d.file ? d.file.split("/").pop() : "";
+      const labels = {
+        ok:       `Disponible${size ? " · " + formatBytes(size) : ""}`,
+        pending:  IS_LOCAL ? "Pendiente de subir" : "Enlace pendiente",
+        missing:  "No encontrado — revisa la ruta",
+        external: "Enlace externo",
+        unknown:  "Sin verificar"
+      };
+      li.dataset.status = status === "external" || status === "unknown" ? "ok" : status;
+      metaText.textContent = labels[status] + (d.note ? " · " + d.note : "");
+      metaText.title = name;
+      if (status === "missing") a.setAttribute("aria-disabled", "true");
+    });
+  });
+}
+
+function buildDownloadsSection() {
+  const grid = $("#downloadsGrid"); grid.innerHTML = "";
+  const groups = XR_MODELS.map((m, i) => ({ title: m.name, sub: `${pad(i + 1, 2)} · ${m.subtitle || ""}`, items: m.downloads || [] }));
+  if (PROJECT_DOWNLOADS.length) groups.push({ title: "Proyecto", sub: "Archivos generales", items: PROJECT_DOWNLOADS });
+  groups.forEach((g) => {
+    const p = el("div", "panel");
+    p.append(el("p", "eyebrow", g.sub), el("h3", null, g.title));
+    const ul = el("ul", "dl-list"); p.append(ul);
+    renderDownloadList(ul, g.items);
+    grid.append(p);
+  });
+}
+
+/* ───────────────────────────── GALERÍA ─────────────────────────────
+   1º renders.json  →  2º listado de carpeta del servidor  →  3º aviso vacío */
+let galleryItems = [];
+
+const isImage = (name) => RENDERS.extensions.includes((name.split(".").pop() || "").toLowerCase());
+const titleFromFile = (f) => decodeURIComponent(f.split("/").pop()).replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim();
+
+/* Devuelve { items (generales), muebles, keyVisual, folders, videos, source } */
+async function loadRenders() {
+  if (isFile) return { items: [], muebles: [], source: "file" };
+  let muebles = [], keyVisual = null, folders = {}, videos = [];
+  // 1) Índice renders.json (cache-busting para ver siempre la versión nueva)
+  try {
+    const r = await fetch(`${RENDERS.index}?t=${Date.now()}`, { cache: "no-store" });
+    if (r.ok) {
+      const data = await r.json();
+      muebles = Array.isArray(data.muebles) ? data.muebles : [];
+      keyVisual = data.keyVisual || null;
+      folders = data.folders || {};
+      videos = Array.isArray(data.videos) ? data.videos : [];
+      const list = Array.isArray(data) ? data : (data.generales || data.images || []);
+      const items = list.map((it) => typeof it === "string" ? { file: it } : it)
+        .filter((it) => it && (it.file || it.src) && isImage(it.file || it.src))
+        .map((it) => ({
+          src: it.src || RENDERS.folder + it.file,
+          title: it.title || titleFromFile(it.file || it.src),
+          caption: it.caption || "",
+          width: it.width, height: it.height
+        }));
+      if (items.length) return { items, muebles, keyVisual, folders, videos, source: "json" };
+    }
+  } catch (_) { /* sigue con el respaldo */ }
+  // 2) Respaldo: listado HTML de la carpeta de generales (Live Server / python -m http.server)
+  try {
+    const base = RENDERS.generalesFolder;
+    const r = await fetch(`${encodePath(base)}?t=${Date.now()}`, { cache: "no-store" });
+    if (r.ok && (r.headers.get("content-type") || "").includes("text/html")) {
+      const doc = new DOMParser().parseFromString(await r.text(), "text/html");
+      const files = [...new Set($$("a[href]", doc).map((a) => a.getAttribute("href").split("?")[0].split("/").pop()).filter((h) => h && isImage(h)))];
+      const items = files.sort((a, b) => a.localeCompare(b, "es", { numeric: true }))
+        .map((f) => ({ src: base + decodeURIComponent(f), title: titleFromFile(f) }));
+      if (items.length) return { items, muebles, keyVisual, folders, videos, source: "listing" };
+    }
+  } catch (_) {}
+  return { items: [], muebles, keyVisual, folders, videos, source: "empty" };
+}
+
+/* ───────────────────────────── MOBILIARIO ─────────────────────────────
+   Un post por mueble: carrusel (renders + ficha técnica), medidas, materiales,
+   productos y descripción. Datos: renders.json → "muebles" (ver muebles.txt). */
+let feedItems = [];
+const MEASURE_LABELS = ["Ancho", "Fondo", "Alto"];
+
+/* Carrusel deslizable reutilizable (post y ficha ampliada) */
+function buildCarousel(images, opts = {}) {
+  const wrap = el("div", "carousel");
+  const track = el("div", "carousel__track");
+  wrap.append(track);
+  if (!images.length) { wrap.append(el("div", "carousel__empty", opts.emptyText || "Render pendiente")); return wrap; }
+  images.forEach((im) => {
+    const slide = el("div", "carousel__slide" + (im.ficha ? " carousel__slide--ficha" : (RENDERS.fitMode === "cover" ? " carousel__slide--cover" : "")));
+    const img = el("img"); img.loading = "lazy"; img.alt = im.alt || ""; img.src = encodePath(im.src); img.draggable = false;
+    slide.append(img);
+    if (im.ficha) slide.append(el("span", "carousel__tag", "Ficha técnica"));
+    track.append(slide);
+  });
+  const count = el("span", "carousel__count");
+  const prev = el("button", "carousel__nav carousel__nav--prev", "←"); prev.type = "button"; prev.setAttribute("aria-label", "Imagen anterior");
+  const next = el("button", "carousel__nav carousel__nav--next", "→"); next.type = "button"; next.setAttribute("aria-label", "Imagen siguiente");
+  const dots = el("div", "carousel__dots");
+  images.forEach(() => dots.append(el("span")));
+  const go = (d) => track.scrollBy({ left: d * track.clientWidth, behavior: "smooth" });
+  prev.addEventListener("click", (e) => { e.stopPropagation(); go(-1); });
+  next.addEventListener("click", (e) => { e.stopPropagation(); go(1); });
+  const update = () => {
+    const i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+    count.textContent = `${i + 1}/${images.length}`;
+    [...dots.children].forEach((d, k) => d.classList.toggle("is-active", k === i));
+    prev.hidden = i === 0; next.hidden = i >= images.length - 1;
+  };
+  track.addEventListener("scroll", () => requestAnimationFrame(update), { passive: true });
+  if (images.length > 1) wrap.append(count, prev, next);
+  setTimeout(update, 0);
+  wrap.dots = images.length > 1 ? dots : null;
+  wrap.goTo = (i) => { track.scrollLeft = i * track.clientWidth; update(); };
+  return wrap;
+}
+
+/* Bloque de medidas: Ancho / Fondo / Alto + unidad */
+function buildMeasures(m) {
+  if (!m) return null;
+  if (!m.valores) { const t = el("div", "measures measures--text", m.texto); return t; }
+  const box = el("div", "measures");
+  m.valores.forEach((v, i) => {
+    const cell = el("div", "measure");
+    cell.append(el("b", null, `${v}`), el("span", null, `${MEASURE_LABELS[i] || ""} · ${m.unidad}`));
+    box.append(cell);
+  });
+  return box;
+}
+
+function postHead(index) {
+  const head = el("div", "post__head");
+  const av = el("div", "post__avatar"); av.append(el("span", "logo"));
+  const who = el("div", "post__who");
+  who.append(el("strong", null, BRAND.furniture.author || BRAND.name), el("span", null, BRAND.furniture.location || ""));
+  head.append(av, who, el("span", "post__index", pad(index + 1, 2)));
+  return head;
+}
+
+function renderFeed(muebles, folders = {}) {
+  feedItems = muebles;
+  const feed = $("#feed"); feed.innerHTML = "";
+  $("#feedCount").textContent = muebles.length ? `${muebles.length} pieza${muebles.length === 1 ? "" : "s"}` : "";
+  if (!muebles.length) {
+    // Post de muestra que explica cómo alimentar la sección
+    const post = el("article", "post post--placeholder");
+    const body = el("div", "post__body");
+    body.append(el("h3", "post__name", "Sin muebles todavía"));
+    const p = el("p", "post__desc");
+    p.innerHTML = `Coloca los renders en <code>${folders.muebles || "Renders/Renders de Cada mueble/"}</code> (una carpeta o imagen por mueble, con medidas en el nombre, ej. <code>Mesa_120x60x90cm</code>) y completa <code>muebles.txt</code>.`;
+    body.append(p);
+    post.append(postHead(0), buildCarousel([], { emptyText: "Render del mueble" }), body);
+    feed.append(post);
+    return;
+  }
+  muebles.forEach((m, i) => {
+    const post = el("article", "post" + (m.pendiente ? " post--pending" : ""));
+    const imgs = (m.imagenes || []).map((im) => Object.assign({ alt: m.nombre }, im));
+    const car = buildCarousel(imgs, { emptyText: "Render pendiente" });
+    car.style.cursor = "zoom-in";
+    car.addEventListener("click", (e) => { if (!e.target.closest("button")) openPost(i); });
+    const body = el("div", "post__body");
+    if (car.dots) body.append(car.dots);
+    body.append(el("h3", "post__name", m.nombre));
+    const meas = buildMeasures(m.medidas); if (meas) body.append(meas);
+    if (m.descripcion) body.append(el("p", "post__desc", m.descripcion));
+    const meta = el("dl", "post__meta");
+    if (m.materiales) meta.append(el("dt", null, "Materiales"), el("dd", null, m.materiales));
+    if (m.productos) meta.append(el("dt", null, "Productos"), el("dd", null, m.productos));
+    if (meta.children.length) body.append(meta);
+    const actions = el("div", "post__actions");
+    const more = el("button", "btn btn--solid", "Ver ficha"); more.type = "button";
+    more.addEventListener("click", () => openPost(i));
+    actions.append(more);
+    const doc = (m.documentos || [])[0];
+    if (doc) {
+      const a = el("a", "btn", "PDF"); a.href = encodePath(doc.src); a.target = "_blank"; a.rel = "noopener";
+      a.title = doc.file; actions.append(a);
+    }
+    body.append(actions);
+    post.append(postHead(i), car, body);
+    feed.append(post);
+  });
+}
+
+/* Ficha ampliada */
+function openPost(i) {
+  const m = feedItems[i]; if (!m) return;
+  const box = $("#postModalBox"); box.innerHTML = "";
+  const imgs = (m.imagenes || []).map((im) => Object.assign({ alt: m.nombre }, im));
+  const car = buildCarousel(imgs, { emptyText: "Render pendiente" });
+  const info = el("div", "post-modal__info");
+  info.append(postHead(i));
+  info.firstChild.style.padding = "0";
+  if (car.dots) info.append(car.dots);
+  info.append(el("h3", "post__name", m.nombre));
+  const meas = buildMeasures(m.medidas); if (meas) info.append(meas);
+  if (m.descripcion) info.append(el("p", "post__desc", m.descripcion));
+  const table = el("table", "spec-table"); const tb = el("tbody");
+  const row = (k, v) => { if (!v) return; const tr = el("tr"); tr.append(el("th", null, k)); const td = el("td"); if (v instanceof Node) td.append(v); else td.textContent = v; tr.append(td); tb.append(tr); };
+  if (m.medidas && m.medidas.valores) m.medidas.valores.forEach((v, k) => row(MEASURE_LABELS[k] || "Medida", `${v} ${m.medidas.unidad}`));
+  else if (m.medidas) row("Medidas", m.medidas.texto);
+  row("Materiales", m.materiales);
+  row("Productos", m.productos);
+  row("Categoría", m.categoria);
+  (m.documentos || []).forEach((d) => {
+    const a = el("a", null, d.file); a.href = encodePath(d.src); a.target = "_blank"; a.rel = "noopener";
+    row("Ficha técnica", a);
+  });
+  table.append(tb);
+  if (tb.children.length) info.append(table);
+  box.append(car, info);
+  $("#postModal").classList.add("is-open");
+  document.body.style.overflow = "hidden";
+  setTimeout(() => car.goTo(0), 0);
+}
+function closePost() { $("#postModal").classList.remove("is-open"); document.body.style.overflow = ""; }
+$("#postModalClose").addEventListener("click", closePost);
+$("#postModal").addEventListener("click", (e) => { if (e.target.id === "postModal") closePost(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#postModal").classList.contains("is-open")) closePost(); });
+(() => {
+  const f = $("#feed");
+  const step = () => Math.max(300, f.clientWidth * 0.8);
+  $("#feedPrev").addEventListener("click", () => f.scrollBy({ left: -step(), behavior: "smooth" }));
+  $("#feedNext").addEventListener("click", () => f.scrollBy({ left: step(), behavior: "smooth" }));
+})();
+
+function renderGallery({ items, source }) {
+  galleryItems = items;
+  const g = $("#gallery"); g.innerHTML = "";
+  $("#galleryCount").textContent = items.length ? `${items.length} render${items.length === 1 ? "" : "s"}` : "";
+  if (!items.length) {
+    const box = el("div", "gallery-empty");
+    box.innerHTML = source === "file"
+      ? "Abre la página desde un servidor local para cargar los renders (ver aviso superior)."
+      : `Aún no hay renders de la tienda. Copia imágenes en <code>${RENDERS.generalesFolder}</code> y recarga (o ejecuta <code>python sync_renders.py</code> y pulsa «Actualizar»).`;
+    g.append(box);
+    return;
+  }
+  items.forEach((it, i) => {
+    const fig = el("figure", "gallery-item");
+    const img = el("img"); img.loading = "lazy"; img.alt = it.title; img.src = encodePath(it.src);
+    if (it.width && it.height) { img.width = it.width; img.height = it.height; fig.style.aspectRatio = `${it.width} / ${it.height}`; }
+    const btn = el("button"); btn.type = "button"; btn.setAttribute("aria-label", `Ampliar ${it.title}`);
+    btn.addEventListener("click", (e) => { if (!galleryDragMoved) openLightbox(i); else e.preventDefault(); });
+    fig.append(img, btn, el("figcaption", null, it.caption ? `${it.title} — ${it.caption}` : it.title));
+    g.append(fig);
+  });
+}
+
+async function refreshGallery() {
+  const res = await loadRenders();
+  renderGallery(res);
+  renderFeed(res.muebles || [], res.folders || {});
+  window.__lastRenders = res;
+  HeroShow.update(res);   // portada: videos de Videos/ si existen; si no, carrusel de imágenes
+  ConceptShow.update(res);
+  return res;
+}
+
+/* Arrastre con ratón para desplazar la galería */
+let galleryDragMoved = false;
+(() => {
+  const g = $("#gallery"); let down = false, sx = 0, sl = 0;
+  g.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") return; down = true; galleryDragMoved = false; sx = e.clientX; sl = g.scrollLeft; });
+  window.addEventListener("pointermove", (e) => {
+    if (!down) return;
+    const dx = e.clientX - sx;
+    if (Math.abs(dx) > 5) { galleryDragMoved = true; g.classList.add("is-dragging"); }
+    if (galleryDragMoved) g.scrollLeft = sl - dx;
+  });
+  window.addEventListener("pointerup", () => { if (!down) return; down = false; g.classList.remove("is-dragging"); setTimeout(() => (galleryDragMoved = false), 0); });
+  const step = () => Math.max(300, g.clientWidth * 0.8);
+  $("#galleryPrev").addEventListener("click", () => g.scrollBy({ left: -step(), behavior: "smooth" }));
+  $("#galleryNext").addEventListener("click", () => g.scrollBy({ left: step(), behavior: "smooth" }));
+  g.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") { e.preventDefault(); g.scrollBy({ left: step(), behavior: "smooth" }); }
+    if (e.key === "ArrowLeft")  { e.preventDefault(); g.scrollBy({ left: -step(), behavior: "smooth" }); }
+  });
+  $("#galleryReload").addEventListener("click", refreshGallery);
+})();
+
+/* Lightbox */
+let lbIndex = 0;
+function openLightbox(i) {
+  if (!galleryItems.length) return;
+  lbIndex = mod(i, galleryItems.length);
+  const it = galleryItems[lbIndex];
+  $("#lbImg").src = encodePath(it.src); $("#lbImg").alt = it.title;
+  $("#lbCaption").textContent = `${it.title}${it.caption ? " — " + it.caption : ""} · ${lbIndex + 1}/${galleryItems.length}`;
+  $("#lightbox").classList.add("is-open");
+  document.body.style.overflow = "hidden";
+}
+function closeLightbox() { $("#lightbox").classList.remove("is-open"); document.body.style.overflow = ""; }
+$("#lbClose").addEventListener("click", closeLightbox);
+$("#lbPrev").addEventListener("click", () => openLightbox(lbIndex - 1));
+$("#lbNext").addEventListener("click", () => openLightbox(lbIndex + 1));
+$("#lightbox").addEventListener("click", (e) => { if (e.target.id === "lightbox") closeLightbox(); });
+document.addEventListener("keydown", (e) => {
+  if (!$("#lightbox").classList.contains("is-open")) return;
+  if (e.key === "Escape") closeLightbox();
+  if (e.key === "ArrowLeft") openLightbox(lbIndex - 1);
+  if (e.key === "ArrowRight") openLightbox(lbIndex + 1);
+});
+
+/* ───────────────────────────── NAVEGACIÓN ───────────────────────────── */
+/* Cabecera transparente sobre la portada; sólida (fondo claro) al bajar o con el menú abierto */
+const header = $("#header");
+const updateHeader = () => header.classList.toggle("is-solid", window.scrollY > window.innerHeight * 0.6 || $("#nav").classList.contains("is-open"));
+window.addEventListener("scroll", updateHeader, { passive: true });
+window.addEventListener("resize", updateHeader);
+updateHeader();
+$("#navToggle").addEventListener("click", () => setTimeout(updateHeader, 0));
+$("#navToggle").addEventListener("click", () => {
+  const open = $("#nav").classList.toggle("is-open");
+  $("#navToggle").setAttribute("aria-expanded", String(open));
+});
+$$("#nav a").forEach((a) => a.addEventListener("click", () => $("#nav").classList.remove("is-open")));
+
+/* ───────────────────────────── ARRANQUE ───────────────────────────── */
+renderBrand();
+buildModelTabs();
+buildDownloadsSection();
+// Abre el modelo indicado en la URL (#modelo-02) o el primero
+const fromHash = XR_MODELS.find((m) => "#" + m.id === location.hash);
+if (XR_MODELS.length) {
+  openModel((fromHash || XR_MODELS[0]).id, false);
+  if (fromHash) setTimeout(() => $("#modelos").scrollIntoView(), 50);
+}
+refreshGallery();
+
+})();
+</script>
+</body>
+</html>

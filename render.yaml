@@ -1,0 +1,13 @@
+# Configuración para Render (https://render.com) como sitio estático.
+# Render la detecta sola al conectar el repositorio ("New → Blueprint").
+# No hay paso de compilación: se publica la carpeta tal cual (index.html en la raíz).
+services:
+  - type: web
+    name: showroom-massimo-dutti
+    runtime: static
+    buildCommand: ""
+    staticPublishPath: .
+    headers:
+      - path: /*
+        name: X-Robots-Tag
+        value: noindex   # proyecto académico: que no aparezca en buscadores

@@ -1,0 +1,101 @@
+﻿# ====================================================================
+#  FICHAS DE MUEBLES · Showroom Massimo Dutti
+# ====================================================================
+#  Cada bloque empieza con [nombre de la carpeta o archivo del mueble],
+#  exactamente como está en esta carpeta (las medidas del nombre pueden
+#  omitirse). Debajo, rellena los campos que quieras; los vacíos no se
+#  muestran en la web.
+#
+#    nombre:      nombre visible (si se deja vacío, se usa el del archivo)
+#    medidas:     ancho x fondo x alto + unidad   →  120 x 60 x 90 cm
+#    materiales:  Roble natural, acero pulido, vidrio templado
+#    productos:   qué se exhibe en el mueble
+#    descripcion: texto breve (una o dos frases)
+#    ficha:       (opcional) PDF o imagen de la ficha, ej. Acotaciones.pdf
+#
+#  • El orden de los bloques es el orden de los posts en la web.
+#  • Las líneas que empiezan con # son comentarios.
+#  • Al agregar un mueble nuevo, el script añade su bloque al final
+#    solo; no toca lo que ya escribiste. Guarda y recarga la página.
+# ====================================================================
+
+[Mueble_cobro]
+nombre: Mueble cobro
+medidas: 142.5 x 42.5 cm
+materiales: 
+productos: 
+descripcion: Mueble de caja/cobro ubicado en el showroom.
+ficha: Acotaciones.pdf
+
+[Mueble_entrega]
+nombre: Mueble entrega
+medidas: 80.0 x 30.0 cm
+materiales: 
+productos: 
+descripcion: Mueble de apoyo para entrega de compras.
+ficha: Acotaciones.pdf
+
+[Maniquies]
+nombre: Maniquíes
+medidas: 60.0 x 50.0 cm
+materiales: 
+productos: 
+descripcion: Base/pedestal de exhibición para maniquíes.
+ficha: Acotaciones.pdf
+
+[Vestidores]
+nombre: Vestidores
+medidas: 
+materiales: 
+productos: 
+descripcion: Cabinas de prueba con cortinas y estructura vertical en el showroom.
+ficha: Acotaciones.pdf
+
+[Mueble_de_pared]
+nombre: Mueble de pared
+medidas: 105.1 x 85.1 cm
+materiales: 
+productos: 
+descripcion: Módulo mural acotado en planta dentro del showroom.
+ficha: Acotaciones.pdf
+
+[Mueble_de_Productos_Varios]
+nombre: Mueble de Productos Varios
+medidas: 200.0 x 36.0 cm
+materiales: 
+productos: 
+descripcion: Mueble alargado para exhibición de productos varios.
+ficha: Acotaciones.pdf
+
+[Vitrina_de_exhibicion]
+nombre: Vitrina de exhibición
+medidas: 150.0 x 50.0 cm
+materiales: 
+productos: 
+descripcion: Vitrina horizontal de exhibición en planta.
+ficha: Acotaciones.pdf
+
+[Mueble_de_ropa]
+nombre: Mueble de ropa
+medidas: 85.0 x 85.0 cm
+materiales: 
+productos: 
+descripcion: Módulo de exhibición de indumentaria con esquina curva.
+ficha: Acotaciones.pdf
+
+[Exhibidor_colgado_150x50]
+nombre: Exhibidor de ropa colgada
+medidas: 150.0 x 50.0 cm
+materiales: 
+productos: 
+descripcion: Exhibidor lineal con barra/colgadores visto en planta.
+ficha: Acotaciones.pdf
+
+[Mueble_Palmera]
+nombre: Mueble Palmera
+medidas: 220.0 x 220.0 cm
+materiales: 
+productos: 
+descripcion: Estructura central octogonal con vegetación tipo palmera y zona de asiento.
+ficha: Acotaciones.pdf
+
